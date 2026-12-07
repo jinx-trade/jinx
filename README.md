@@ -12,6 +12,8 @@ and what is live and what is not: [SUBMISSION.md](SUBMISSION.md).
 Try it: [jinx-eight.vercel.app](https://jinx-eight.vercel.app). The public demo runs practice only:
 draft, backtest and start practice runs without an account. Wallets and real-money trading are off.
 
+Demo video (96 s, with sound): [jinx-eight.vercel.app/jinx-demo.mp4](https://jinx-eight.vercel.app/jinx-demo.mp4).
+
 ![Jinx landing page](docs/images/landing.png)
 
 ## What it does

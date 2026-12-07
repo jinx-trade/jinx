@@ -176,4 +176,4 @@ it already read Jupiter prediction market prices as a signal.
 
 - Live app: [OWNER: confirm] https://jinx-eight.vercel.app (practice demo, no sign-in)
 - Repository: [OWNER: confirm] https://github.com/jinx-trade/jinx
-- Demo video: [OWNER: add link]
+- Demo video: https://jinx-eight.vercel.app/jinx-demo.mp4 (96 s, with sound)
