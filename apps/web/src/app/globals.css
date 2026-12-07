@@ -1,0 +1,500 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .night, .night *));
+
+/*
+ * Jinx design tokens. See apps/web/DESIGN.md.
+ *
+ * Warm paper, true ink, and one accent: rubric, the vermilion that scribes used for the
+ * instructions in a manuscript. In Jinx it marks the rules: the words of a thesis that
+ * become conditions, and the moment a rule turns into an order. Everything else is ink.
+ * Green and red only ever mean gain and loss (or long and short).
+ */
+:root {
+  color-scheme: light;
+  --paper: #f4f2ed;
+  --paper-2: #ebe8e1;
+  --card: #f9f8f5;
+  --card-2: #f0eee9;
+  --raised: #fdfcfa;
+  --ink: #171613;
+  --ink-2: #46433c;
+  --muted: #6b675e;
+  --faint: #7c786e;
+  --line: rgba(23, 22, 19, 0.11);
+  --line-2: rgba(23, 22, 19, 0.2);
+  --grid-dot: rgba(23, 22, 19, 0.08);
+  --warp: rgba(23, 22, 19, 0.22);
+  --mark: rgba(201, 58, 22, 0.12);
+  --mark-long: rgba(28, 122, 74, 0.12);
+
+  /* The one accent. */
+  --rubric: #c4401c;
+  --rubric-soft: rgba(196, 64, 28, 0.09);
+
+  /* legacy names kept for older components; they resolve to ink or rubric */
+  --volt: #171613;
+  --volt-deep: #171613;
+  --accent: var(--rubric);
+
+  /* Meaning colours for the product UI (strategy graphs, P&L). Quiet, printed tones. */
+  --signal: #34508f;
+  --trigger: #9a6512;
+  --long: #1c7a4a;
+  --short: #b0362a;
+  --exit: #6b675e;
+  --met: #1c7a4a;
+
+  --signal-soft: rgba(52, 80, 143, 0.08);
+  --trigger-soft: rgba(154, 101, 18, 0.1);
+  --long-soft: rgba(28, 122, 74, 0.09);
+  --short-soft: rgba(176, 54, 42, 0.08);
+  --exit-soft: rgba(107, 103, 94, 0.09);
+
+  --shadow-card: none;
+  --shadow-lift: 0 1px 0 rgba(23, 22, 19, 0.04), 0 18px 40px -24px rgba(23, 22, 19, 0.22);
+  --shadow-window: 0 0 0 1px var(--line-2), 0 24px 48px -32px rgba(23, 22, 19, 0.25);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ink: cubic-bezier(0.65, 0, 0.35, 1);
+  /* A damped spring (about 1.5% overshoot), for the few things that move. */
+  --ease-spring: linear(0, 0.06 3%, 0.22 7%, 0.45 12%, 0.68 18%, 0.84 24%, 0.94 31%, 0.99 38%, 1.012 46%, 1.015 54%, 1.009 64%, 1.003 76%, 1);
+  --logo-ink: #171613;
+}
+
+[data-theme="dark"],
+.night {
+  color-scheme: dark;
+  --paper: #12110f;
+  --paper-2: #1c1b18;
+  --card: #181714;
+  --card-2: #1f1e1a;
+  --raised: #2a2824;
+  --ink: #ece8df;
+  --ink-2: #bdb8ac;
+  --muted: #918c80;
+  --faint: #858074;
+  --line: rgba(236, 232, 223, 0.1);
+  --line-2: rgba(236, 232, 223, 0.19);
+  --grid-dot: rgba(236, 232, 223, 0.07);
+  --warp: rgba(236, 232, 223, 0.2);
+  --mark: rgba(240, 106, 64, 0.2);
+  --mark-long: rgba(87, 192, 138, 0.2);
+
+  --rubric: #f0693f;
+  --rubric-soft: rgba(240, 105, 63, 0.13);
+
+  --volt: #ece8df;
+  --volt-deep: #ece8df;
+  --accent: var(--rubric);
+
+  --signal: #93a9e6;
+  --trigger: #d8a34e;
+  --long: #5cc08d;
+  --short: #ec7a68;
+  --exit: #918c80;
+  --met: #5cc08d;
+
+  --signal-soft: rgba(147, 169, 230, 0.12);
+  --trigger-soft: rgba(216, 163, 78, 0.12);
+  --long-soft: rgba(92, 192, 141, 0.11);
+  --short-soft: rgba(236, 122, 104, 0.12);
+  --exit-soft: rgba(145, 140, 128, 0.11);
+
+  --shadow-card: none;
+  --shadow-lift: 0 0 0 1px var(--line), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+  --shadow-window: 0 0 0 1px var(--line-2), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  --logo-ink: #ece8df;
+}
+
+.night {
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-theme="dark"] .night {
+  --paper: #1a1916;
+  --card: #201f1b;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-rubric: var(--rubric);
+  --color-volt: var(--volt);
+  --color-volt-deep: var(--volt-deep);
+  --color-accent: var(--accent);
+  --color-signal: var(--signal);
+  --color-trigger: var(--trigger);
+  --color-long: var(--long);
+  --color-short: var(--short);
+  --color-exit: var(--exit);
+  --color-met: var(--met);
+
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-window: var(--shadow-window);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Base ---------- */
+html {
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "kern" 1;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+::selection {
+  background: var(--rubric-soft);
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+/* ---------- Type ---------- */
+/*
+ * One family, three widths. Headlines are Archivo set wide and tight; text is Archivo at its
+ * normal width; small labels are narrowed. Width, not a second typeface, makes the hierarchy.
+ */
+.display {
+  font-family: var(--font-display);
+  font-weight: 520;
+  font-stretch: 116%;
+  letter-spacing: -0.035em;
+}
+.wide {
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+/* Kept for older call sites: plain text at normal width. */
+.serif {
+  font-family: var(--font-sans);
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+/* Small label: sentence case, never shouted. */
+.label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+/* Small running labels: narrowed, a touch heavier, sentence case. */
+.folio {
+  font-size: 12px;
+  font-weight: 500;
+  font-stretch: 84%;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+/* A phrase that became a rule: underlined in rubric, drawn in from the left. */
+.rule-mark {
+  background-image: linear-gradient(var(--rubric), var(--rubric));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: var(--mark-w, 100%) 1.5px;
+  transition: background-size 1.1s var(--ease-spring);
+}
+.rule-mark[data-on="false"] {
+  --mark-w: 0%;
+}
+
+/* Retired flourishes: render plainly wherever they still appear. */
+.serif-em {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.highlight {
+  background: none;
+}
+.grain::after {
+  content: none;
+}
+
+.dot-grid {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.hairline {
+  border-color: var(--line);
+}
+@media (max-width: 767px) {
+  .fade-r {
+    mask-image: linear-gradient(to right, black 82%, transparent);
+  }
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* ---------- Motion ---------- */
+@keyframes edge-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+.edge-flow {
+  stroke-dasharray: 2 12;
+  animation: edge-flow 1.4s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee {
+  animation: marquee var(--marquee-dur, 60s) linear infinite;
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.pulse-ring {
+  animation: pulse-ring 2.4s var(--ease-out) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: caret 1.1s steps(1) infinite;
+}
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.shimmer-text {
+  background: linear-gradient(90deg, var(--muted) 0%, var(--muted) 40%, var(--ink) 50%, var(--muted) 60%, var(--muted) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.6s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin 1.1s linear infinite;
+}
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.enter {
+  animation: enter-up 1.1s var(--ease-out) both;
+}
+/* A hairline drawn across, once. */
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+.draw-x {
+  transform-origin: left;
+  animation: draw-x 1.6s var(--ease-ink) both;
+}
+
+@keyframes draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+.draw-y {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: draw-y 0.9s var(--ease-ink) both;
+}
+
+/* Headline lines rise out of a mask, once, on load. */
+@keyframes rise {
+  from {
+    transform: translateY(108%);
+  }
+}
+.rise-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.rise-line > span {
+  display: block;
+  animation: rise 1.3s var(--ease-out) both;
+}
+
+/* Scroll reveals (see components/ui/Reveal.tsx). Content is visible without JS. */
+.reveal-mask {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.reveal-mask > div {
+  transition: transform 1.2s var(--ease-out) var(--d, 0ms);
+}
+.reveal-fade {
+  transition:
+    opacity 1s var(--ease-out) var(--d, 0ms),
+    transform 1s var(--ease-out) var(--d, 0ms);
+}
+html.js .reveal-mask:not(.is-in) > div {
+  transform: translateY(calc(105% + 0.4em));
+}
+html.js .reveal-fade:not(.is-in) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+/* Underline drawn in from the left on hover. */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  padding-bottom: 2px;
+  transition:
+    background-size 0.45s var(--ease-out),
+    color 0.2s;
+}
+.link-draw:hover {
+  background-size: 100% 1px;
+}
+
+/* Live prices: a short wash of colour when a value moves. */
+@keyframes tick-up {
+  from {
+    background: var(--long-soft);
+    color: var(--long);
+  }
+}
+@keyframes tick-down {
+  from {
+    background: var(--short-soft);
+    color: var(--short);
+  }
+}
+.tick-up {
+  animation: tick-up 1.4s var(--ease-out);
+}
+.tick-down {
+  animation: tick-down 1.4s var(--ease-out);
+}
+
+/* Partner logos: official files, swapped by theme, never recoloured. */
+.logo-dark {
+  display: none;
+}
+[data-theme="dark"] .logo-light {
+  display: none;
+}
+[data-theme="dark"] .logo-dark {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .edge-flow,
+  .marquee,
+  .pulse-ring,
+  .shimmer-text,
+  .caret,
+  .rise-line > span,
+  .tick-up,
+  .tick-down {
+    animation: none !important;
+  }
+  .shimmer-text {
+    color: var(--muted);
+  }
+  html.js .reveal-mask:not(.is-in) > div,
+  html.js .reveal-fade:not(.is-in) {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/*
+ * Radius scale. Jinx's corners are nearly square: 3px for controls, 4px for panels, 6px for
+ * sheets. Older pages still carry the softer radii they were written with; these rules (outside
+ * Tailwind's layers, so they win) bring them onto the scale without touching page logic.
+ */
+.rounded-\[6px\],
+.rounded-\[7px\],
+.rounded-\[8px\],
+.rounded-\[9px\],
+.rounded-\[10px\] {
+  border-radius: 3px;
+}
+.rounded-\[12px\],
+.rounded-\[14px\] {
+  border-radius: 4px;
+}
+.rounded-\[16px\] {
+  border-radius: 6px;
+}
+.rounded-b-\[10px\] {
+  border-bottom-left-radius: 3px;
+  border-bottom-right-radius: 3px;
+}

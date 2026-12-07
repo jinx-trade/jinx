@@ -1,0 +1,37 @@
+{
+  "name": "@jinx/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jinx HTTP API: markets, strategy generation, deployments, live event stream.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/server.ts",
+    "start": "node --env-file-if-exists=.env src/server.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "seed": "node scripts/seed-demo.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.133.0",
+    "@fontsource/instrument-sans": "^5.3.0",
+    "@fontsource/newsreader": "^5.3.0",
+    "@hono/node-server": "^2.1.4",
+    "@privy-io/node": "^0.35.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@solana/web3.js": "^1.99.0",
+    "@jinx/engine": "*",
+    "@jinx/execution": "*",
+    "@jinx/strategy": "*",
+    "@jinx/venues": "*",
+    "hono": "^4.13.13",
+    "jose": "^6.2.12",
+    "puppeteer-core": "^25.14.0",
+    "satori": "^0.62.0",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.4"
+  }
+}

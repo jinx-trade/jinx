@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jinx trade film</title>
+<!--
+  One closed trade as a 13-second square film, in the result cards' look: the dark dotted ground,
+  Newsreader titles, grain, and the result printed on the same halftone slip as the Print card.
+  The server loads this page, hands it the trade with window.setFilm(data), and renders it frame
+  by frame with window.renderAt(t). Scenes sit on the bars of the music (130.01 BPM): the drop
+  lands as the trade opens.
+-->
+<style>
+  @font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin.woff2") format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: "Inst"; src: url("fonts/instrument-sans-latin.woff2") format("woff2"); font-weight: 400 700; }
+  html, body { margin: 0; background: #0c0c0d; }
+  #stage { position: relative; width: 1080px; height: 1080px; overflow: hidden; background: #0c0c0d; color: #f4f3ef; font-family: "Inst", sans-serif; -webkit-font-smoothing: antialiased; }
+  .serif { font-family: "Newsreader", serif; font-weight: 400; letter-spacing: -0.02em; }
+  .m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.04em 0.06em 0.18em; margin: -0.04em -0.06em -0.18em; }
+  .m > span { display: inline-block; transform: translateY(140%); }
+  .caps { font-size: 16px; letter-spacing: 0.18em; color: #77766f; text-transform: uppercase; }
+  .num { font-variant-numeric: tabular-nums; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 15px 0; border-top: 1px solid #26262b; }
+  .row .k { font-size: 14px; letter-spacing: 0.16em; color: #77766f; text-transform: uppercase; }
+  .row .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <filter id="glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="bloom" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="fillUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ecf8e" stop-opacity="0.25"/><stop offset="1" stop-color="#3ecf8e" stop-opacity="0"/></linearGradient>
+    <linearGradient id="fillDown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f26a57" stop-opacity="0.22"/><stop offset="1" stop-color="#f26a57" stop-opacity="0"/></linearGradient>
+  </defs></svg>
+  <svg id="dots" width="1080" height="1080" style="position:absolute;inset:0"></svg>
+  <div id="glowBg" style="position:absolute;inset:0"></div>
+
+  <div id="top" style="position:absolute;left:72px;right:72px;top:64px;height:44px;display:flex;align-items:center;opacity:0">
+    <svg height="30" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 345.36 85.06"><g fill="#f4f3ef"><path fill-rule="evenodd" transform="translate(0 0.000) scale(2.23853) translate(-5 -5)" d="M5 5L18.5 15H29.5L43 5V32A11 11 0 0 1 32 43H16A11 11 0 0 1 5 32ZM14.928 22.193A8.945 8.945 0 0 1 18.072 34.807A8.945 8.945 0 0 1 14.928 22.193ZM33.072 22.193A8.945 8.945 0 0 1 29.928 34.807A8.945 8.945 0 0 1 33.072 22.193Z"/><path transform="translate(106.360 76.832)" d="M33.1 1.2Q23.6 1.2 17 -1.45Q10.4 -4.1 6.9 -9.7Q3.4 -15.3 3.4 -24L3.4 -25.3L19.5 -25.3L19.5 -23.5Q19.5 -17.8 22.95 -15.05Q26.4 -12.3 32.6 -12.3Q39.2 -12.3 42.85 -15.75Q46.5 -19.2 46.5 -26.4L46.5 -68.7L63.3 -68.7L63.3 -27.2Q63.3 -17.4 59.65 -11.05Q56 -4.7 49.25 -1.75Q42.5 1.2 33.1 1.2ZM75.93 -60.9L75.93 -72.4L91.33 -72.4L91.33 -60.9ZM75.93 0L75.93 -52.7L91.33 -52.7L91.33 0ZM103.04 0L103.04 -52.7L115.44 -52.7L116.44 -43.8L117.34 -43.8Q120.24 -47.6 123.94 -49.8Q127.64 -52 131.79 -52.95Q135.94 -53.9 139.94 -53.9Q147.44 -53.9 152.39 -51.55Q157.34 -49.2 159.89 -44.45Q162.44 -39.7 162.44 -32.4L162.44 0L147.14 0L147.14 -29.9Q147.14 -33 146.24 -35.3Q145.34 -37.6 143.69 -38.95Q142.04 -40.3 139.69 -40.95Q137.34 -41.6 134.44 -41.6Q130.14 -41.6 126.49 -39.85Q122.84 -38.1 120.64 -35Q118.44 -31.9 118.44 -27.9L118.44 0ZM168.1 0L193.3 -27.5L169.7 -52.7L189.2 -52.7L204 -36.6L204.6 -36.6L219.2 -52.7L237.6 -52.7L214 -27.2L239 0L219.6 0L203.3 -18.1L202.6 -18.1L186.4 0Z"/></g></svg>
+    <span class="caps" id="topK" style="margin-left:auto;font-size:14px"></span>
+    <img id="lockup" style="margin-left:22px;height:44px;display:none">
+  </div>
+
+  <div class="scene" id="s1">
+    <div class="caps" style="position:absolute;left:72px;top:250px">The strategy</div>
+    <div class="serif" id="s1T" style="position:absolute;left:68px;right:72px;top:290px;line-height:1.02"></div>
+    <div id="s1Q" style="position:absolute;left:72px;right:90px;font-size:32px;line-height:1.4;color:#a3a29d"></div>
+  </div>
+
+  <div class="scene" id="s2">
+    <div class="caps" id="s2K" style="position:absolute;left:72px;top:250px"></div>
+    <div class="serif" id="s2T" style="position:absolute;left:68px;right:72px;top:290px;line-height:1.1"></div>
+    <svg id="s2Svg" width="1080" height="1080" style="position:absolute;inset:0"></svg>
+    <div id="s2O" style="position:absolute;left:72px;right:72px;top:800px;display:flex;align-items:center;gap:18px;opacity:0">
+      <img id="s2Coin" style="width:58px;height:58px;border-radius:50%;display:none">
+      <div><div class="caps" style="font-size:14px">Jinx placed</div><div id="s2Ord" style="margin-top:6px;font-size:40px;font-weight:600;letter-spacing:-0.03em"></div></div>
+    </div>
+  </div>
+
+  <div class="scene" id="s3">
+    <div style="position:absolute;left:72px;top:190px;display:flex;align-items:center;gap:16px"><img id="s3Coin" style="width:58px;height:58px;border-radius:50%;display:none"><div><div class="caps" id="s3K" style="font-size:14px"></div><div id="s3P" class="num" style="margin-top:6px;font-size:52px;font-weight:600;letter-spacing:-0.03em"></div></div></div>
+    <div class="caps" style="position:absolute;right:72px;top:192px;font-size:14px">On the position</div>
+    <div id="s3Pnl" class="num" style="position:absolute;right:72px;top:212px;text-align:right;font-size:52px;font-weight:600;letter-spacing:-0.03em"></div>
+    <svg id="s3Svg" width="1080" height="1080" style="position:absolute;inset:0"></svg>
+  </div>
+
+  <div class="scene" id="s4">
+    <div id="slipBox" style="position:absolute;left:72px;top:150px;width:564px;height:538px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,0.5)"><img id="slip" style="width:564px;height:538px;display:block"></div>
+    <div id="slipEdge" style="position:absolute;left:62px;width:584px;height:3px;background:#f4f3ef;opacity:0;filter:blur(1px)"></div>
+    <div id="s4Side" style="position:absolute;left:676px;right:72px;top:150px;height:538px;display:flex;flex-direction:column">
+      <div class="caps" id="s4K" style="font-size:14px"></div>
+      <div class="serif" id="s4Name" style="margin-top:14px;font-size:40px;line-height:1.08"></div>
+      <div id="s4Note" style="margin-top:auto;font-size:18px;line-height:1.45;color:#77766f"></div>
+    </div>
+    <div id="s4Rows" style="position:absolute;left:72px;right:72px;top:730px"></div>
+  </div>
+
+  <div class="scene" id="s5">
+    <svg width="1080" height="1080" style="position:absolute;inset:0"><g id="threads" fill="none" stroke-linecap="round"></g><circle id="knot" cx="540" cy="430" r="0" fill="#f4f3ef" filter="url(#bloom)"/></svg>
+    <div id="wm" style="position:absolute;left:0;right:0;top:520px;text-align:center;font-size:120px;font-weight:600;letter-spacing:-0.045em"></div>
+    <div class="serif" id="tg" style="position:absolute;left:0;right:0;top:690px;text-align:center;font-size:44px;color:#a3a29d"></div>
+    <div id="url" style="position:absolute;left:0;right:0;top:800px;text-align:center;font-size:36px;font-weight:600"></div>
+  </div>
+
+  <div id="flash" style="position:absolute;inset:0;opacity:0;background:#f4f3ef;pointer-events:none"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,transparent 58%,rgba(0,0,0,0.42) 100%);pointer-events:none"></div>
+  <div id="grain" style="position:absolute;inset:0;background-size:256px 256px;pointer-events:none"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const eox = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const eix = (x) => (x <= 0 ? 0 : Math.pow(2, 10 * x - 10));
+const back = (x) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296 * 2 - 1; };
+const srnd = (s) => () => ((s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 4294967296);
+const escape = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function maskWords(target, text) { target.innerHTML = text.split(" ").map((w) => `<span class="m"><span>${escape(w)}</span></span>`).join(" "); return [...target.querySelectorAll(".m > span")]; }
+function maskChars(target, text) { target.innerHTML = [...text].map((w) => `<span class="m"><span>${escape(w)}</span></span>`).join(""); return [...target.querySelectorAll(".m > span")]; }
+function reveal(ws, t, t0, st = 0.05, d = 0.8, out = null) {
+  ws.forEach((w, i) => {
+    let y = (1 - eox(seg(t, t0 + i * st, t0 + i * st + d))) * 140;
+    if (out != null) y -= eix(seg(t, out + i * st * 0.4, out + i * st * 0.4 + 0.4)) * 140;
+    w.style.transform = `translateY(${y.toFixed(2)}%)`;
+  });
+}
+const win = (t, a, z, fi = 0.3, fo = 0.3) => Math.min(eox(seg(t, a, a + fi)), 1 - eio(seg(t, z - fo, z)));
+const dash = (p, len, k) => { p.style.strokeDasharray = len; p.style.strokeDashoffset = len * (1 - k); };
+const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1).replace(/[\s,.;:–-]+\S*$/, "")}…` : s);
+const UP = "#3ecf8e", DOWN = "#f26a57";
+
+const BAR = 240 / 130.01, B0 = 0.044, b = (n) => B0 + n * BAR;
+const T = { s2: b(1), s3: b(2), exit: b(3.7), s4: b(4.2), s5: b(5.6) };
+const DURATION = b(6.9);
+
+for (let y = 11; y < 1080; y += 22) for (let x = 11; x < 1080; x += 22) el("circle", { cx: x, cy: y, r: 1.1, fill: "#2a2a2e" }, $("dots"));
+const GRAIN = Array.from({ length: 8 }, (_, k) => {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const x = c.getContext("2d"), im = x.createImageData(256, 256), r = srnd(101 + k * 7919);
+  for (let i = 0; i < im.data.length; i += 4) { const v = r(); const w = v > 0.5; im.data[i] = im.data[i + 1] = im.data[i + 2] = w ? 255 : 0; im.data[i + 3] = Math.abs(v - 0.5) * 2 * (w ? 11 : 22); }
+  x.putImageData(im, 0, 0); return `url(${c.toDataURL()})`;
+});
+
+let F = null, W = {};
+const utcTime = (ms) => new Date(ms).toISOString().slice(11, 16);
+const utcDay = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).toUpperCase();
+function fmtPrice(v) {
+  if (F.trade.odds) return `${Math.round(v * 100)}¢`;
+  const a = Math.abs(v);
+  return `$${a >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : a >= 1 ? v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toPrecision(4)}`;
+}
+const fmtPct = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v) >= 100 ? Math.round(Math.abs(v)).toLocaleString("en-US") : Math.abs(v).toFixed(1)}%`;
+/** Return on the position at price p, before fees: the price move times the leverage, the right way round. */
+const posPct = (p) => ((p - F.trade.entry) / F.trade.entry) * (F.trade.side === "long" ? 1 : -1) * F.trade.leverage * 100;
+/**
+ * The price as a smooth line: a long, noisy series is first averaged into about 40 points (the
+ * entry and exit kept exact), then drawn as a monotone cubic through them (Fritsch–Carlson), so the
+ * curve never overshoots into a high or low the price didn't make. 300 points come out.
+ */
+function smoothPath(raw) {
+  let p = raw;
+  if (p.length > 40) {
+    const k = 40, out = [raw[0]];
+    for (let j = 1; j < k - 1; j++) {
+      const a = Math.floor((j * (raw.length - 1)) / (k - 1)), z = Math.max(a + 1, Math.floor(((j + 1) * (raw.length - 1)) / (k - 1)));
+      const part = raw.slice(a, z);
+      out.push(part.reduce((s, v) => s + v, 0) / part.length);
+    }
+    out.push(raw[raw.length - 1]);
+    p = out;
+  }
+  const n = p.length;
+  if (n < 3) return Array.from({ length: 300 }, (_, i) => p[0] + ((p[n - 1] - p[0]) * i) / 299);
+  const d = p.slice(1).map((v, i) => v - p[i]);
+  const m = p.map((_, i) => (i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2));
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b;
+    if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+  }
+  const out = [];
+  for (let j = 0; j < 300; j++) {
+    const x = (j / 299) * (n - 1), i = Math.min(n - 2, Math.floor(x)), t = x - i, t2 = t * t, t3 = t2 * t;
+    out.push((2 * t3 - 3 * t2 + 1) * p[i] + (t3 - 2 * t2 + t) * m[i] + (-2 * t3 + 3 * t2) * p[i + 1] + (t3 - t2) * m[i + 1]);
+  }
+  out[0] = raw[0]; out[299] = raw[raw.length - 1];
+  return out;
+}
+
+window.setFilm = (data) => {
+  F = data;
+  const won = F.result.pct >= 0;
+  $("topK").textContent = F.practice ? "Practice · trade film" : "Trade film";
+  if (F.lockup) { $("lockup").src = F.lockup; $("lockup").style.display = "block"; }
+  for (const id of ["s2Coin", "s3Coin"]) if (F.coin) { $(id).src = F.coin; $(id).style.display = "block"; }
+  // 1: the strategy
+  const nm = clip(F.name, 60);
+  $("s1T").style.fontSize = `${nm.length > 34 ? 72 : 92}px`;
+  W.s1T = maskWords($("s1T"), nm);
+  $("s1Q").style.top = `${nm.length > 34 ? 560 : 540}px`;
+  W.s1Q = maskWords($("s1Q"), `“${clip(F.thesis, 150)}”`);
+  // 2: the trigger
+  $("s2K").textContent = `${utcDay(F.trigger.at)} · ${utcTime(F.trigger.at)} UTC · ${F.trigger.kind === "post" ? "they posted" : "your rule was met"}`;
+  const tt = clip(F.trigger.text, 120);
+  $("s2T").style.fontSize = `${tt.length > 70 ? 54 : tt.length > 40 ? 66 : 80}px`;
+  W.s2T = maskWords($("s2T"), tt);
+  $("s2Ord").textContent = F.order;
+  W.thread = el("path", { d: "M 72 742 C 400 742 600 742 1008 742", stroke: won ? UP : DOWN, "stroke-width": 3, fill: "none", "stroke-linecap": "round" }, $("s2Svg"));
+  W.threadLen = W.thread.getTotalLength();
+  // 3: the trade
+  $("s3K").textContent = `${F.trade.side} ${F.trade.label}${F.trade.leverage > 1 ? ` ${F.trade.leverage}×` : ""} · ${F.trade.venue}`;
+  W.P = smoothPath(F.path);
+  const s3 = $("s3Svg"), P = W.P, n = P.length - 1;
+  const lo0 = Math.min(...P), hi0 = Math.max(...P), pad = (hi0 - lo0 || hi0 * 0.01) * 0.18;
+  const lo = lo0 - pad, hi = hi0 + pad;
+  const qx = 72, qw = 936, qy = 360, qh = 520;
+  W.xP = (i) => qx + (i / n) * qw; W.yP = (v) => qy + qh - ((v - lo) / (hi - lo)) * qh; W.qb = qy + qh;
+  el("line", { x1: qx, x2: qx + qw, y1: W.yP(F.trade.entry), y2: W.yP(F.trade.entry), stroke: "#f4f3ef", "stroke-opacity": 0.14, "stroke-width": 1 }, s3);
+  const times = [[F.trade.entryAt, 0, "start"], [F.trade.exitAt, n, "end"]];
+  for (const [ms, i, anchor] of times) { const tx = el("text", { x: W.xP(i), y: qy + qh + 40, fill: "#55544f", "font-family": "Inst", "font-size": 16, "text-anchor": anchor }, s3); tx.textContent = `${utcDay(ms)} · ${utcTime(ms)}`; }
+  W.area = el("path", { fill: `url(#${won ? "fillUp" : "fillDown"})` }, s3);
+  W.line = el("path", { fill: "none", stroke: won ? UP : DOWN, "stroke-width": 4, "stroke-linejoin": "round", "stroke-linecap": "round" }, s3);
+  W.inHalo = el("circle", { r: 0, fill: "#f4f3ef", "fill-opacity": 0.14 }, s3);
+  W.inDot = el("circle", { r: 0, fill: "#f4f3ef" }, s3);
+  W.inTx = el("text", { fill: "#cfcdc6", "font-family": "Inst", "font-size": 18, "font-weight": 600, opacity: 0 }, s3); W.inTx.textContent = `${F.trade.side === "long" ? "Bought" : "Sold short"} at ${fmtPrice(F.trade.entry)}`;
+  W.outDot = el("circle", { r: 0, fill: "#0c0c0d", stroke: won ? UP : DOWN, "stroke-width": 3 }, s3);
+  W.outTx = el("text", { fill: won ? "#7fd6ad" : "#f59a8d", "font-family": "Inst", "font-size": 19, "font-weight": 600, "text-anchor": "end", opacity: 0 }, s3); W.outTx.textContent = `${F.trade.reason} · ${fmtPrice(F.trade.exit)}`;
+  // 4: the result, on the Print card's slip
+  $("slip").src = F.result.slip;
+  $("s4K").textContent = F.result.closedLabel;
+  $("s4Name").textContent = clip(F.name, 50);
+  $("s4Note").textContent = F.result.note;
+  $("s4Rows").innerHTML = F.result.rows.map(([k, v], i) => `<div class="row" style="${i ? "" : "border-top:0"}"><span class="k">${escape(k)}</span><span class="v">${escape(v)}</span></div>`).join("");
+  // 5: end
+  const KN = { x: 540, y: 430 }, TC = ["#f5a524", "#f472b6", "#38bdf8", "#7c8cff", "#3ecf8e"];
+  W.th = TC.map((c, i) => el("path", { d: `M -40 ${250 + i * 90} C 260 ${250 + i * 90} 380 ${KN.y} ${KN.x} ${KN.y}`, stroke: c, "stroke-width": 3.5 }, $("threads")));
+  W.th.push(el("path", { d: `M ${KN.x} ${KN.y} L 1120 ${KN.y}`, stroke: won ? UP : DOWN, "stroke-width": 5 }, $("threads")));
+  W.thLen = W.th.map((p) => p.getTotalLength());
+  W.wm = maskChars($("wm"), "Jinx"); W.tg = maskWords($("tg"), "One sentence. One trade."); W.url = maskWords($("url"), F.site || "");
+};
+
+function d1(t) {
+  $("s1").style.opacity = win(t, 0, T.s2 + 0.05, 0.2, 0.3);
+  reveal(W.s1T, t, 0.15, 0.06, 0.8, T.s2 - 0.35);
+  reveal(W.s1Q, t, 0.55, 0.022, 0.7, T.s2 - 0.35);
+}
+function d2(t) {
+  $("s2").style.opacity = win(t, T.s2 - 0.1, T.s3 + 0.02, 0.25, 0.15);
+  reveal(W.s2T, t, T.s2 + 0.05, 0.04, 0.7);
+  dash(W.thread, W.threadLen, eio(seg(t, T.s2 + 0.6, T.s3 - 0.35)));
+  const ko = eox(seg(t, T.s3 - 0.55, T.s3 - 0.15));
+  $("s2O").style.opacity = ko; $("s2O").style.transform = `translateY(${((1 - ko) * 24).toFixed(1)}px)`;
+}
+function d3(t) {
+  $("s3").style.opacity = win(t, T.s3 - 0.02, T.s4 + 0.05, 0.15, 0.3);
+  const P = W.P, n = P.length - 1;
+  // Drawn continuously: the line's head sits between two points, not on the last whole one.
+  const x = eio(seg(t, T.s3 + 0.15, T.exit)) * n, m = Math.floor(x), f = x - m;
+  const head = m < n ? P[m] + (P[m + 1] - P[m]) * f : P[n];
+  const pts = P.slice(0, m + 1).map((v, i) => `${i ? "L" : "M"} ${W.xP(i).toFixed(2)} ${W.yP(v).toFixed(2)}`);
+  if (m < n) pts.push(`L ${W.xP(x).toFixed(2)} ${W.yP(head).toFixed(2)}`);
+  const d = pts.join(" ");
+  W.line.setAttribute("d", d); W.area.setAttribute("d", `${d} L ${W.xP(Math.min(x, n)).toFixed(2)} ${W.qb} L ${W.xP(0)} ${W.qb} Z`);
+  const p = t >= T.exit ? F.trade.exit : head;
+  $("s3P").textContent = fmtPrice(p);
+  const pp = posPct(p);
+  $("s3Pnl").textContent = fmtPct(pp); $("s3Pnl").style.color = pp >= 0 ? UP : DOWN;
+  const ki = seg(t, T.s3, T.s3 + 0.35);
+  for (const c of [W.inHalo, W.inDot]) { c.setAttribute("cx", W.xP(0)); c.setAttribute("cy", W.yP(F.trade.entry)); }
+  W.inHalo.setAttribute("r", ki > 0 ? 20 * back(ki) : 0); W.inDot.setAttribute("r", ki > 0 ? 8 * back(ki) : 0);
+  // The entry label sits on the side the price doesn't go: below it when the price rises, above when it falls.
+  const early = P.slice(1, Math.max(3, Math.round(n * 0.2)));
+  const rises = early.reduce((a, v) => a + v, 0) / early.length >= F.trade.entry;
+  W.inTx.setAttribute("x", W.xP(0) + 22); W.inTx.setAttribute("y", W.yP(F.trade.entry) + (rises ? 38 : -24)); W.inTx.setAttribute("opacity", eox(seg(t, T.s3 + 0.2, T.s3 + 0.6)));
+  const ko = seg(t, T.exit, T.exit + 0.35);
+  W.outDot.setAttribute("cx", W.xP(n)); W.outDot.setAttribute("cy", W.yP(F.trade.exit)); W.outDot.setAttribute("r", ko > 0 ? 8 * back(ko) : 0);
+  W.outTx.setAttribute("x", W.xP(n) - 4); W.outTx.setAttribute("y", W.yP(F.trade.exit) + (W.yP(F.trade.exit) < 420 ? 40 : -22)); W.outTx.setAttribute("opacity", eox(ko));
+}
+function d4(t) {
+  $("s4").style.opacity = win(t, T.s4 - 0.05, T.s5 + 0.05, 0.2, 0.3);
+  // The slip comes out of the press: printed top to bottom, a bright edge where the ink is going on.
+  const k = eio(seg(t, T.s4 + 0.05, T.s4 + 0.85));
+  $("slipBox").style.clipPath = `inset(0 0 ${((1 - k) * 100).toFixed(2)}% 0)`;
+  $("slipEdge").style.top = `${150 + 538 * k}px`;
+  $("slipEdge").style.opacity = k > 0 && k < 1 ? 0.7 : 0;
+  const kr = eox(seg(t, T.s4 + 0.5, T.s4 + 1.0));
+  $("s4Side").style.opacity = kr; $("s4Side").style.transform = `translateX(${((1 - kr) * 24).toFixed(1)}px)`;
+  const kw = eox(seg(t, T.s4 + 0.7, T.s4 + 1.2));
+  $("s4Rows").style.opacity = kw; $("s4Rows").style.transform = `translateY(${((1 - kw) * 24).toFixed(1)}px)`;
+}
+function d5(t) {
+  const l = t - T.s5;
+  $("s5").style.opacity = l < -0.05 ? 0 : Math.min(1, l / 0.2 + 0.2);
+  W.th.forEach((p, i) => dash(p, W.thLen[i], eio(seg(l, i < 5 ? 0.02 + i * 0.05 : 0.6, i < 5 ? 0.62 + i * 0.05 : 1.2))));
+  const kk = seg(l, 0.55, 0.9);
+  $("knot").setAttribute("r", kk > 0 ? 20 * back(kk) : 0);
+  reveal(W.wm, l, 0.75, 0.05, 0.8); reveal(W.tg, l, 1.05, 0.06, 0.8); reveal(W.url, l, 1.45, 0.06, 0.8);
+}
+
+async function renderAt(t) {
+  if (!F) return;
+  $("top").style.opacity = (eox(seg(t, 0, 0.4)) * (1 - eio(seg(t, T.s5 - 0.3, T.s5)))).toFixed(3);
+  d1(t); d2(t); d3(t); d4(t); d5(t);
+  $("flash").style.opacity = ((t >= T.s3 ? Math.exp(-(t - T.s3) * 8) * 0.12 : 0) + (t >= T.exit ? Math.exp(-(t - T.exit) * 9) * 0.05 : 0)).toFixed(3);
+  const gx = 50 + 20 * Math.sin(t * 0.3), gy = 40 + 15 * Math.cos(t * 0.23);
+  $("glowBg").style.background = `radial-gradient(800px 600px at ${gx}% ${gy}%, rgba(${F.result.pct >= 0 ? "62,207,142" : "242,106,87"},0.06), transparent 70%)`;
+  const fk = Math.floor(t * 24);
+  $("grain").style.backgroundImage = GRAIN[fk % 8];
+  $("grain").style.backgroundPosition = `${(hash(fk, 1) * 128).toFixed(0)}px ${(hash(fk, 2) * 128).toFixed(0)}px`;
+}
+window.DURATION = DURATION; window.T = T; window.BAR = BAR; window.renderAt = renderAt;
+window.ready = document.fonts.ready.then(() => Promise.all([document.fonts.load("600 40px Inst"), document.fonts.load("400 40px Newsreader")]));
+</script>
+</body>
+</html>

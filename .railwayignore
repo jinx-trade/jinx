@@ -1,0 +1,13 @@
+# What `railway up` leaves out: the API image needs only the root manifests, packages/ and
+# apps/api (plus apps/web/package.json for the workspace install). See the Dockerfile.
+content/
+docs/
+secrets/
+apps/web/*
+!apps/web/package.json
+**/.data
+**/.data.bak-*
+**/node_modules
+**/*.mp4
+**/*.mp3
+**/*.mov

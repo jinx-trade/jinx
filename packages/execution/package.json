@@ -1,0 +1,19 @@
+{
+  "name": "@jinx/execution",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Live, non-custodial execution on Solana: Phoenix perps and Jupiter prediction markets, with every transaction inspected before signing.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ellipsis-labs/rise": "^0.13.0",
+    "@solana/web3.js": "^1.99.0",
+    "@jinx/strategy": "*"
+  }
+}

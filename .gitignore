@@ -1,0 +1,15 @@
+node_modules
+.next
+.next-*
+out
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.env*
+!.env.example
+coverage
+.claude/
+
+# Private keys. Never commit.
+/secrets/
