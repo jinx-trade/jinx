@@ -31,7 +31,30 @@ JINX_API_URL=https://<your-api-host> scripts/deploy-web.sh --preview  # preview 
 ```
 
 Set `NEXT_PUBLIC_PRIVY_APP_ID` in `apps/web/.env.local` before building, and add the site's origin
-to the allowed origins in the Privy dashboard.
+to the allowed origins in the Privy dashboard. Set `NEXT_PUBLIC_SITE_URL` (web) and `JINX_APP_URL`
+(API) to the site's address once it has its own domain.
+
+## Public practice demo (no sign-in)
+
+The demo at https://jinx-eight.vercel.app runs this way: anyone can draft, backtest and start
+practice runs without an account, and nothing can trade real money because there are no wallets.
+
+- API: leave `PRIVY_APP_ID` empty and set `JINX_GUESTS=1`, plus `JINX_SOL_LIVE=0`,
+  `JINX_PHOENIX_LIVE=0`, `JINX_PREDICTIONS_LIVE=0`, `JINX_AUTOPILOT=0`, `WEB_ORIGINS` and
+  `JINX_APP_URL` set to the site's origin.
+- Web: build with `NEXT_PUBLIC_GUESTS=1` and an empty `NEXT_PUBLIC_PRIVY_APP_ID`:
+
+```bash
+NEXT_PUBLIC_GUESTS=1 NEXT_PUBLIC_PRIVY_APP_ID= JINX_API_URL=https://<your-api-host> scripts/deploy-web.sh
+```
+
+Each browser keeps a random guest id and sends it as its token, so its runs and practice money are
+its own. Drafts and backtests are counted per address, as for visitors.
+
+To turn wallets on: add the site's origin to the allowed origins in the Privy dashboard, set
+`PRIVY_APP_ID`, `PRIVY_APP_SECRET` and `PRIVY_AUTHORIZATION_KEY` on the API and remove
+`JINX_GUESTS`, then rebuild the web app with `NEXT_PUBLIC_PRIVY_APP_ID` and without
+`NEXT_PUBLIC_GUESTS`.
 
 ## Backups
 
@@ -45,7 +68,8 @@ data, so also turn on the host's volume backups.
 
 ## Safety switches
 
-- The API refuses to start publicly without `PRIVY_APP_ID` (sign-in). Local mode binds to 127.0.0.1.
+- The API refuses to start publicly without `PRIVY_APP_ID` (sign-in) or `JINX_GUESTS=1` (the
+  practice demo). Local mode binds to 127.0.0.1.
 - `JINX_LIVE_ENABLED=0` turns live trading off at once (every live order is checked again).
 - Caps: `JINX_LIVE_MAX_ALLOCATION_USD` (per run), `JINX_LIVE_MAX_TOTAL_USD` (per user),
   `JINX_LIVE_MAX_LEVERAGE`.

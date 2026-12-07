@@ -1,4 +1,3 @@
-import "./lib/legacy-env.ts"; // first: maps old WEFT_* settings to JINX_* before anything reads them
 import { Backups } from "./lib/backup.ts";
 import { Connection, PublicKey } from "@solana/web3.js";
 import { AutopilotStore } from "./autopilot/store.ts";
@@ -198,7 +197,8 @@ const notifier = createNotifier(engine, sinksFromEnv(), {
   },
   log: (m) => console.warn(m),
 });
-const auth = createAuthenticator({ appId: process.env.PRIVY_APP_ID, verificationKey: process.env.PRIVY_VERIFICATION_KEY });
+// JINX_GUESTS=1 without PRIVY_APP_ID: a public practice demo, every browser its own guest, no wallets.
+const auth = createAuthenticator({ appId: process.env.PRIVY_APP_ID, verificationKey: process.env.PRIVY_VERIFICATION_KEY, guests: process.env.JINX_GUESTS === "1" });
 // Liquidations: Binance sends every coin; Bybit is followed for the 40 biggest perps Jinx lists.
 // And open interest is read every minute, so funding.oi_change_1h_pct has a sample an hour back.
 if (process.env.JINX_LIQUIDATIONS !== "0") {
@@ -377,7 +377,7 @@ const server = serve({ fetch: app.fetch, port: PORT, hostname: HOST }, (info) =>
   console.log(`jinx api listening on http://localhost:${info.port}`);
   console.log(`  data: ${DATA_DIR}`);
   console.log(`  alerts: ${[telegram ? "Telegram per user" : null, ...notifier.sinks].filter(Boolean).join(", ") || "off (set TELEGRAM_BOT_TOKEN for per-user Telegram alerts)"}`);
-  console.log(`  auth: ${auth.enabled ? `Privy (${auth.appId})` : "local mode (set PRIVY_APP_ID to require sign-in)"}`);
+  console.log(`  auth: ${auth.guests ? "guests (practice demo, no sign-in, no wallets)" : auth.enabled ? `Privy (${auth.appId})` : "local mode (set PRIVY_APP_ID to require sign-in)"}`);
   console.log(`  backups: ${process.env.JINX_BACKUPS === "0" ? "off" : `hourly on the volume${r2Cfg ? ` + Cloudflare R2 (${r2Cfg.bucket})` : " (set R2_* for an off-site copy)"}`}`);
   console.log(
     `  solana: ${solana ? `${solCfg.enabled ? "ON" : "off (JINX_SOL_LIVE=1 to enable)"} · signer ${solCfg.authorizationKey ? "set" : "needs PRIVY_AUTHORIZATION_KEY"} · rpc ${new URL(solCfg.rpcUrl).host} · cap ${solCfg.maxAllocationUsd != null ? `$${solCfg.maxAllocationUsd}` : "none"} · jupiter ${solCfg.jupiterApiKey ? "api key" : "free tier (JUPITER_API_KEY)"}` : "unavailable (needs Privy)"}`

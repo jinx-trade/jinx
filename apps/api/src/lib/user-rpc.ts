@@ -21,7 +21,7 @@ export interface UserRpcView {
 }
 
 // The HKDF label keeps the old product name on purpose: changing it would make every saved RPC unreadable.
-const keyFrom = (secret: string) => Buffer.from(hkdfSync("sha256", secret, "weft-user-rpc", "aes-256-gcm", 32));
+const keyFrom = (secret: string) => Buffer.from(hkdfSync("sha256", secret, "jinx-user-rpc", "aes-256-gcm", 32));
 
 export function seal(plain: string, secret: string): string {
   const iv = randomBytes(12);

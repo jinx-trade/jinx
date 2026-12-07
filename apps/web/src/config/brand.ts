@@ -1,9 +1,9 @@
 /**
  * Brand config: the name, copy and links used across the site. Change them here.
  */
-// TODO: switch to the Jinx domain once one is bought (jinx.trade is a candidate, not owned yet).
-// This is still the address the site is served from. Keep in step with apps/api/src/lib/brand.ts.
-const url = "https://weft.fi";
+// The address the site is served from: NEXT_PUBLIC_SITE_URL at build time, else the public demo.
+// Set it once Jinx has its own domain. The API's twin is JINX_APP_URL (apps/api/src/lib/brand.ts).
+const url = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://jinx-eight.vercel.app").replace(/\/$/, "");
 
 export const brand = {
   name: "Jinx",

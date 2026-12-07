@@ -44,6 +44,31 @@ const DEMO: AuthState = { ...LOCAL, enabled: true, label: DEMO_USER };
 /** A demo build: signed in, but without Privy (its hooks aren't available). */
 export const IS_DEMO = Boolean(DEMO_USER);
 
+/**
+ * A public practice demo (NEXT_PUBLIC_GUESTS=1, no Privy app id): no sign-in and no wallets. Each
+ * browser keeps a random guest id and sends it as its token, so its runs and practice money are its
+ * own. Needs an API started with JINX_GUESTS=1.
+ */
+export const IS_GUEST = !APP_ID && process.env.NEXT_PUBLIC_GUESTS === "1";
+const GUEST: AuthState = { ...LOCAL, label: "Guest" };
+const GUEST_KEY = "jinx:guest";
+function guestToken(): string {
+  try {
+    const had = localStorage.getItem(GUEST_KEY);
+    if (had && /^guest_[A-Za-z0-9]{16,64}$/.test(had)) return had;
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    const made = `guest_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+    localStorage.setItem(GUEST_KEY, made);
+    return made;
+  } catch {
+    // No storage (private mode): one id for this page load.
+    return (sessionGuest ??= `guest_${Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("")}`);
+  }
+}
+let sessionGuest: string | undefined;
+// Set before any page renders, so the first request already carries the guest id.
+if (IS_GUEST && typeof window !== "undefined") setTokenGetter(async () => guestToken());
+
 const AuthContext = createContext<AuthState>(LOCAL);
 
 export const useAuth = () => useContext(AuthContext);
@@ -115,7 +140,7 @@ function PrivyBridge({ children }: { children: ReactNode }) {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   // A closed public build (no API yet) never loads the wallet SDK.
-  if (!APP_ID || process.env.NEXT_PUBLIC_APP_CLOSED) return <AuthContext.Provider value={LOCAL}>{children}</AuthContext.Provider>;
+  if (!APP_ID || process.env.NEXT_PUBLIC_APP_CLOSED) return <AuthContext.Provider value={IS_GUEST ? GUEST : LOCAL}>{children}</AuthContext.Provider>;
   if (DEMO_USER) return <AuthContext.Provider value={DEMO}>{children}</AuthContext.Provider>;
   const dark = typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
   return (

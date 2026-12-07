@@ -24,7 +24,7 @@ every AI draft; anything else can still run as alerts only. Polymarket odds stay
 
 | Check | State |
 |---|---|
-| `npm test` | Green: 456 tests pass (api 123, engine 91, execution 50, strategy 50, venues 142) |
+| `npm test` | Green: 457 tests pass (api 124, engine 91, execution 50, strategy 50, venues 142) |
 | `npm run typecheck` | Green in every workspace |
 | `npm run build -w @jinx/web` | Green on Next 16.4.6 |
 

@@ -6,7 +6,11 @@ Jinx reads your idea into rules you can check, replays them on past prices, then
 your own Solana wallet: perps on Phoenix, prediction markets on Jupiter. Practice with pretend
 money, get alerts only, or trade live.
 
-Built for the Perps and Prediction Markets Hackathon on Solana.
+Built for the Perps and Prediction Markets Hackathon on Solana. What was built during the hackathon,
+and what is live and what is not: [SUBMISSION.md](SUBMISSION.md).
+
+Try it: [jinx-eight.vercel.app](https://jinx-eight.vercel.app). The public demo runs practice only:
+draft, backtest and start practice runs without an account. Wallets and real-money trading are off.
 
 ![Jinx landing page](docs/images/landing.png)
 
@@ -109,7 +113,8 @@ npm run seed -w @jinx/api    # optional demo runs
 ```
 
 Without `PRIVY_APP_ID` the API runs in local mode on 127.0.0.1 with sign-in off. That is enough to
-draft, backtest and practice.
+draft, backtest and practice. `JINX_GUESTS=1` serves the same publicly, one guest per browser (see
+[docs/DEPLOY.md](docs/DEPLOY.md)).
 
 Check Phoenix and Jupiter on mainnet without spending anything. These build real orders, simulate
 them and sign nothing:
@@ -123,7 +128,7 @@ node --env-file-if-exists=.env scripts/prediction-check.ts --owner auto --usd 5
 ## Tests
 
 ```bash
-npm test             # 456 tests across the five packages
+npm test             # 457 tests across the five packages
 npm run typecheck
 npm run build        # static web build
 ```

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { brand } from "@/config/brand";
 import Link from "next/link";
 import { api, type AlertPrefs } from "@/lib/api";
-import { IS_DEMO, useAuth, shortAddress } from "@/lib/auth";
+import { IS_DEMO, IS_GUEST, useAuth, shortAddress } from "@/lib/auth";
 import { useApi } from "@/lib/use-api";
 import { PageHeader, Card, Btn } from "@/components/app/AppShell";
 import { AccountLimits } from "@/components/app/AccountLimits";
@@ -320,7 +320,7 @@ export default function SettingsPage() {
             <section>
               <h2 className="mb-3 text-[15px] font-semibold text-ink">Account</h2>
               <Card className="divide-y divide-line">
-                <Row title={auth.enabled ? (auth.label ?? "Signed in") : "Local mode"} sub={auth.enabled ? "Signed in with Privy." : "This server runs without accounts."}>
+                <Row title={auth.enabled ? (auth.label ?? "Signed in") : IS_GUEST ? "Guest" : "Local mode"} sub={auth.enabled ? "Signed in with Privy." : IS_GUEST ? "This demo runs without sign-in. Your runs are kept in this browser." : "This server runs without accounts."}>
                   {auth.enabled && (
                     <Btn variant="ghost" onClick={() => auth.logout()}>
                       Sign out

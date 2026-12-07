@@ -51,7 +51,7 @@ function fakeEngine(): Engine {
   };
 }
 
-function setup(opts: { aiDailyLimit?: number; anonAiDailyLimit?: number; practiceBudgetUsd?: number; internalKey?: string} = {}) {
+function setup(opts: { aiDailyLimit?: number; anonAiDailyLimit?: number; practiceBudgetUsd?: number; internalKey?: string; guests?: boolean } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "jinx-auth-"));
   const accounts = new Accounts(join(dir, "accounts.db"));
   const app = createApp({
@@ -60,7 +60,7 @@ function setup(opts: { aiDailyLimit?: number; anonAiDailyLimit?: number; practic
     engine: fakeEngine(),
     library: new StrategyLibrary(join(dir, "lib.db")),
     signalModes: {},
-    auth: createAuthenticator({ appId: APP_ID, keyResolver: keys.publicKey }),
+    auth: opts.guests ? createAuthenticator({ guests: true }) : createAuthenticator({ appId: APP_ID, keyResolver: keys.publicKey }),
     accounts,
     aiDailyLimit: opts.aiDailyLimit,
     anonAiDailyLimit: opts.anonAiDailyLimit,
@@ -217,5 +217,46 @@ describe("in-process calls", () => {
     expect((await as("j".repeat(64))).status).toBe(401);
     expect((await as("short")).status).toBe(401);
     expect((await app.request("/me/profile")).status).toBe(401);
+  });
+});
+
+describe("guest mode (a public demo without sign-in)", () => {
+  const ann = "guest_" + "a".repeat(20);
+  const ben = "guest_" + "b".repeat(20);
+
+  it("is only on without a Privy app id", () => {
+    expect(createAuthenticator({ guests: true }).guests).toBe(true);
+    expect(createAuthenticator({ guests: true }).enabled).toBe(true);
+    expect(createAuthenticator({ appId: APP_ID, guests: true }).guests).toBeUndefined();
+  });
+
+  it("gives every guest their own practice money and runs", async () => {
+    const { call } = setup({ guests: true, practiceBudgetUsd: 1000 });
+    expect((await call("POST", "/deployments", { strategyId: "crowded-fade", allocationUsd: 100 })).status).toBe(401);
+    expect((await call("POST", "/deployments", { strategyId: "crowded-fade", allocationUsd: 100 }, "not-a-guest")).status).toBe(401);
+    const res = await call("POST", "/deployments", { strategyId: "crowded-fade", allocationUsd: 600 }, ann);
+    expect(res.status).toBe(201);
+    const id = ((await res.json()) as { id: string }).id;
+    const left = async (t: string) => ((await (await call("GET", "/practice", undefined, t)).json()) as { leftUsd: number }).leftUsd;
+    expect(await left(ann)).toBe(400);
+    expect(await left(ben)).toBe(1000);
+    const list = async (t: string) => ((await (await call("GET", "/deployments", undefined, t)).json()) as { deployments: unknown[] }).deployments.length;
+    expect(await list(ann)).toBe(1);
+    expect(await list(ben)).toBe(0);
+    expect((await call("POST", `/deployments/${id}/pause`, {}, ben)).status).toBe(403);
+    expect((await call("POST", `/deployments/${id}/pause`, {}, ann)).status).toBe(200);
+  });
+
+  it("counts guests' drafts per address, so a new guest id is not a new allowance", async () => {
+    const prev = process.env.ANTHROPIC_API_KEY;
+    delete process.env.ANTHROPIC_API_KEY; // template mode, no network
+    const { app } = setup({ guests: true, anonAiDailyLimit: 1 });
+    const draft = (tok: string) =>
+      app.request("/ai/generate", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}`, "x-forwarded-for": "3.3.3.3" }, body: JSON.stringify({ thesis: "long btc 2x if it drops 5% in a day" }) });
+    expect((await draft(ann)).status).toBe(200);
+    const again = await draft(ben);
+    expect(again.status).toBe(429);
+    expect(((await again.json()) as { error: string }).error).not.toMatch(/Sign in/);
+    if (prev) process.env.ANTHROPIC_API_KEY = prev;
   });
 });

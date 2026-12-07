@@ -7,6 +7,10 @@ import { createRemoteJWKSet, importSPKI, jwtVerify, type JWTVerifyGetKey } from 
  * or a verification key pasted from the Privy dashboard.
  *
  * Without PRIVY_APP_ID the API runs in local mode: one implicit user, "local".
+ *
+ * Guest mode (`guests`, only without PRIVY_APP_ID): a public demo without sign-in. Each browser sends
+ * a random `guest_<id>` bearer token and gets its own practice money, runs and strategies. There is
+ * no wallet behind a guest, so nothing a guest does can trade real money.
  */
 
 export interface AuthUser {
@@ -16,6 +20,8 @@ export interface AuthUser {
 export interface Authenticator {
   readonly enabled: boolean;
   readonly appId: string | null;
+  /** Guest mode: no sign-in, every browser is its own guest. */
+  readonly guests?: boolean;
   verify(token: string): Promise<AuthUser>;
 }
 
@@ -23,14 +29,32 @@ export class AuthError extends Error {}
 
 export const LOCAL_USER: AuthUser = { id: "local" };
 
+/** A guest's bearer token: `guest_` and 16 to 64 letters or digits, made by the browser. */
+export const GUEST_TOKEN = /^guest_([A-Za-z0-9]{16,64})$/;
+export const isGuest = (u: AuthUser | null | undefined) => Boolean(u?.id.startsWith("guest:"));
+
 export function createAuthenticator(opts: {
   appId?: string | null;
   verificationKey?: string | null;
   apiUrl?: string;
   /** Inject a key resolver (tests). */
   keyResolver?: JWTVerifyGetKey | CryptoKey;
+  /** Guest mode for a public demo; ignored when appId is set. */
+  guests?: boolean;
 }): Authenticator {
   const appId = opts.appId?.trim() || null;
+  if (!appId && opts.guests) {
+    return {
+      enabled: true,
+      appId: null,
+      guests: true,
+      async verify(token: string) {
+        const m = GUEST_TOKEN.exec(token);
+        if (!m) throw new AuthError("this demo runs without sign-in: send a guest token");
+        return { id: `guest:${m[1]}` };
+      },
+    };
+  }
   if (!appId) {
     return {
       enabled: false,

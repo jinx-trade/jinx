@@ -605,17 +605,32 @@ export const api = {
       es?.close();
     };
   },
-  /** Subscribe to live engine events (SSE). Returns an unsubscribe function. */
+  /**
+   * Subscribe to live engine events (SSE). Returns an unsubscribe function. Practice and live runs
+   * are private, so the stream carries the owner's token (in the query: EventSource can't send headers).
+   */
   subscribe(onEvent: (e: EngineEvent) => void, deploymentId?: string): () => void {
-    const es = new EventSource(`${API_URL}/events/stream${deploymentId ? `?deploymentId=${encodeURIComponent(deploymentId)}` : ""}`);
-    const handler = (m: MessageEvent) => {
-      try {
-        onEvent(JSON.parse(m.data));
-      } catch {}
+    let es: EventSource | null = null;
+    let closed = false;
+    (async () => {
+      const t = tokenGetter ? await tokenGetter().catch(() => null) : null;
+      if (closed) return;
+      const q = new URLSearchParams();
+      if (deploymentId) q.set("deploymentId", deploymentId);
+      if (t) q.set("token", t);
+      es = new EventSource(`${API_URL}/events/stream${q.size ? `?${q}` : ""}`);
+      const handler = (m: MessageEvent) => {
+        try {
+          onEvent(JSON.parse(m.data));
+        } catch {}
+      };
+      for (const ty of ["status", "tick", "trigger_met", "trigger_fired", "intent", "rejected", "fill", "notify", "warning", "error"])
+        es.addEventListener(ty, handler as EventListener);
+    })();
+    return () => {
+      closed = true;
+      es?.close();
     };
-    for (const t of ["status", "tick", "trigger_met", "trigger_fired", "intent", "rejected", "fill", "notify", "warning", "error"])
-      es.addEventListener(t, handler as EventListener);
-    return () => es.close();
   },
 };
 

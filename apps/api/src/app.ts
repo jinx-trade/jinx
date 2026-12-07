@@ -27,7 +27,7 @@ import { REVIEW_EVERY_MS, type AutopilotStore, type Autopilot, type Review, type
 import { planAutopilot, sleeveThesis } from "./autopilot/plan.ts";
 import { reviewAutopilot, type SleeveReport } from "./autopilot/review.ts";
 import type { Notifier } from "./lib/alerts.ts";
-import { AuthError, LOCAL_USER, type AuthUser, type Authenticator } from "./lib/auth.ts";
+import { AuthError, LOCAL_USER, isGuest, type AuthUser, type Authenticator } from "./lib/auth.ts";
 import type { TelegramBot } from "./lib/telegram.ts";
 import type { Accounts } from "./lib/accounts.ts";
 import { checkRpcUrl, type UserRpcStore } from "./lib/user-rpc.ts";
@@ -340,25 +340,29 @@ export function createApp(deps: AppDeps) {
     return createHash("sha256").update(`${anonSalt}:${ip}`).digest("hex").slice(0, 24);
   };
   /** Signed-in users use their own quota; visitors a smaller one. `kind` keeps AI and backtests apart. */
+  // Guests (a demo without sign-in) can make a new id at will, so they are counted per address too.
   const allowVisitor = async (c: Context, kind: "ai" | "backtest") => {
     const user = await optionalUser(c);
-    if (user) {
+    if (user && !isGuest(user)) {
       if (kind === "ai") await checkAiQuota(user);
       return user;
     }
-    if (!authEnabled || !accounts) return null;
+    if (!authEnabled || !accounts) return user;
+    const guests = Boolean(deps.auth?.guests);
     const perVisitor = kind === "ai" ? (deps.anonAiDailyLimit ?? 5) : 20;
     const total = kind === "ai" ? (deps.anonAiDailyTotal ?? 400) : 3_000;
     const me = `anon:${kind}:${visitorKey(c)}`;
     const all = `anon:${kind}:*`;
     if (accounts.aiUsedToday(me) >= perVisitor)
       throw new HTTPException(429, {
-        message: kind === "ai" ? `You’ve drafted ${perVisitor} strategies today without an account. Sign in, it’s free, to keep going.` : "Sign in to run more tests today.",
+        message: guests
+          ? kind === "ai" ? `You’ve drafted ${perVisitor} strategies today on this demo. Come back tomorrow.` : "That’s all the tests for today on this demo. Come back tomorrow."
+          : kind === "ai" ? `You’ve drafted ${perVisitor} strategies today without an account. Sign in, it’s free, to keep going.` : "Sign in to run more tests today.",
       });
-    if (accounts.aiUsedToday(all) >= total) throw new HTTPException(429, { message: "Lots of people are drafting right now. Sign in to keep going." });
+    if (accounts.aiUsedToday(all) >= total) throw new HTTPException(429, { message: guests ? "Lots of people are drafting right now. Try again later." : "Lots of people are drafting right now. Sign in to keep going." });
     accounts.recordAiUse(me);
     accounts.recordAiUse(all);
-    return null;
+    return user;
   };
 
   const origins = deps.webOrigins;
@@ -1059,8 +1063,7 @@ export function createApp(deps: AppDeps) {
     // The caller: a Jinx key, or a signed-in Jinx session; anyone else gets the public tools.
     const bearer = c.req.header("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
     let userId: string | null = null;
-    // Keys made before the rename to Jinx start with the old weft_ prefix and still work.
-    if (bearer.startsWith("jinx_") || bearer.startsWith("weft_")) {
+    if (bearer.startsWith("jinx_")) {
       userId = userOfKey(bearer);
       if (!userId) return c.json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "That Jinx key isn’t valid (removed?). Create a new one in Settings." } }, 401);
     } else if (bearer) userId = (await optionalUser(c).catch(() => null))?.id ?? null;
