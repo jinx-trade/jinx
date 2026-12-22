@@ -2057,6 +2057,17 @@ export function createApp(deps: AppDeps) {
     }
   });
 
+  app.post("/live/phoenix/withdraw", async (c) => {
+    if (!deps.phoenix) return c.json({ error: "Phoenix perps are not configured on this server" }, 501);
+    const user = await requireUser(c);
+    const { usd } = z.object({ usd: z.number().positive().max(1_000_000) }).parse(await c.req.json());
+    try {
+      return c.json(await deps.phoenix.withdraw(user.id, usd));
+    } catch (e) {
+      return c.json({ error: (e as Error).message }, 422);
+    }
+  });
+
   // Withdrawals from the user's Solana wallet: Jinx builds, the user's wallet signs, Jinx checks and sends.
   app.post("/live/solana/withdraw/prepare", async (c) => {
     if (!deps.solanaWithdrawals || !accounts) return c.json({ error: "Solana is not configured on this server" }, 501);

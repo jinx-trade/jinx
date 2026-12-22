@@ -3,6 +3,7 @@
 // does, and SIMULATES it on mainnet (sigVerify false). Nothing is signed or sent.
 // With --close, the reduce-only close of the wallet's open SOL position is built and simulated too.
 // With --deposit <usd>, the USDC deposit into the Phoenix account is built and simulated.
+// With --withdraw <usd>, moving USDC from the Phoenix account back to the wallet is built and simulated.
 // With --register <address>, the onboarding transaction for a new wallet is built (not sent).
 //
 // Usage: node --env-file-if-exists=.env scripts/phoenix-check.ts [--wallet <address>|auto] [--usd 20]
@@ -132,6 +133,10 @@ async function main() {
   // 5. Deposit
   const dep = arg("deposit");
   if (dep) ok = (await simulate(`deposit $${dep} USDC into Phoenix`, ex, (await ex.buildDeposit(Number(dep))).tx)) && ok;
+
+  // 5b. Withdrawal back to the wallet
+  const out = arg("withdraw");
+  if (out) ok = (await simulate(`withdraw $${out} USDC to the wallet`, ex, (await ex.buildWithdraw(Number(out))).tx)) && ok;
 
   // 6. Onboarding a new wallet (built only; Phoenix co-signs and sends it in the live flow)
   const reg = arg("register");

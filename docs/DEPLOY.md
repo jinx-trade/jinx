@@ -70,6 +70,7 @@ data, so also turn on the host's volume backups.
 
 - The API refuses to start publicly without `PRIVY_APP_ID` (sign-in) or `JINX_GUESTS=1` (the
   practice demo). Local mode binds to 127.0.0.1.
-- `JINX_LIVE_ENABLED=0` turns live trading off at once (every live order is checked again).
-- Caps: `JINX_LIVE_MAX_ALLOCATION_USD` (per run), `JINX_LIVE_MAX_TOTAL_USD` (per user),
-  `JINX_LIVE_MAX_LEVERAGE`.
+- `JINX_SOL_LIVE=0` turns live trading off for everyone but the testers in `JINX_SOL_TESTERS`;
+  `JINX_PHOENIX_LIVE=0` and `JINX_PREDICTIONS_LIVE=0` turn off one venue. Moving USDC from Phoenix
+  back to the wallet keeps working.
+- Caps: `JINX_SOL_MAX_ALLOCATION_USD` (per run) and `JINX_LIVE_MAX_TOTAL_USD` (per user, all runs).

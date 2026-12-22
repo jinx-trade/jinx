@@ -63,6 +63,8 @@ export interface PhoenixExecutorConfig {
   dryRun?: boolean;
   /** Sends on mainnet need this set (a guard against tests and scripts sending by accident). */
   allowSend?: boolean;
+  /** Withdrawals to the user's own wallet still send when trading is switched off. */
+  allowWithdraw?: boolean;
   /** Durable record of sent orders by clientId: a restart can never send the same order twice. */
   sentStore?: { get(clientId: string): string | null; set(clientId: string, signature: string): void };
   fetch?: typeof globalThis.fetch;
@@ -360,14 +362,40 @@ export class PhoenixExecutor implements Executor {
     return this.signAndSend(b, `deposit:${Date.now()}`);
   }
 
+  /**
+   * USDC from the Phoenix cross account back to the same wallet: Phoenix releases its collateral
+   * token, Ember turns it into USDC. Both token accounts are the wallet's own.
+   */
+  async buildWithdraw(usd: number): Promise<{ tx: VersionedTransaction; instructions: TransactionInstruction[]; blockhash: { blockhash: string; lastValidBlockHeight: number } }> {
+    const amount = BigInt(Math.floor(usd * 1e6 + 1e-6));
+    if (!(amount > 0n)) throw new Error("withdrawal amount must be positive");
+    const authority = this.authority as never;
+    const snap = await this.client.exchange.ready();
+    const { canonicalMint, usdcMint } = snap.exchange as { canonicalMint: string; usdcMint: string };
+    const [release, ember] = await Promise.all([this.client.ixs.buildWithdrawFunds({ authority, amount }), this.client.ixs.buildEmberWithdraw({ authority, amount })]);
+    const owner = this.cfg.signer.publicKey;
+    const atas = [canonicalMint, usdcMint].map((m) => createAtaIdempotent(owner, owner, new PublicKey(m)));
+    const kit = [release, ember] as unknown as KitInstruction[];
+    const instructions = [...this.priorityIxs(), ...atas, ...kit.map(toWeb3Instruction)];
+    const blockhash = await this.cfg.rpc.getLatestBlockhash("confirmed");
+    return { instructions, tx: compileV0(owner, instructions, blockhash.blockhash), blockhash };
+  }
+
+  /** Checks what is free to leave first, so an amount tied up in a position gets a plain answer. */
+  async withdraw(usd: number): Promise<string> {
+    const { withdrawableUsd } = await this.traderState();
+    if (usd > withdrawableUsd + 1e-6) throw new Error(`only $${(Math.floor(withdrawableUsd * 100) / 100).toFixed(2)} is free to move out right now; the rest is in open positions`);
+    return this.signAndSend(await this.buildWithdraw(usd), `withdraw:${Date.now()}`, this.cfg.allowWithdraw);
+  }
+
   /* ------------------------------ sending ------------------------------ */
 
   async simulate(tx: VersionedTransaction) {
     return (await this.cfg.rpc.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed" })).value;
   }
 
-  private async signAndSend(built: { tx: VersionedTransaction; instructions: TransactionInstruction[]; blockhash: { blockhash: string; lastValidBlockHeight: number } }, clientId: string): Promise<string> {
-    if (this.cfg.dryRun || !this.cfg.allowSend) throw new Error("dry run: built and checked, not sent");
+  private async signAndSend(built: { tx: VersionedTransaction; instructions: TransactionInstruction[]; blockhash: { blockhash: string; lastValidBlockHeight: number } }, clientId: string, always = false): Promise<string> {
+    if (!always && (this.cfg.dryRun || !this.cfg.allowSend)) throw new Error("dry run: built and checked, not sent");
     const rpc = this.cfg.rpc;
     if (!rpc.sendRawTransaction || !rpc.confirmTransaction) throw new Error("this RPC cannot send transactions");
     const bh = built.blockhash;

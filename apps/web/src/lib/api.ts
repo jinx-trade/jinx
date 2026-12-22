@@ -465,6 +465,7 @@ export const api = {
   phoenixStatus: () => req<PhoenixStatus>("/live/phoenix"),
   phoenixRegister: () => req<{ signature: string | null; already: boolean }>("/live/phoenix/register", { method: "POST", json: {} }),
   phoenixDeposit: (usd: number) => req<{ signature: string }>("/live/phoenix/deposit", { method: "POST", json: { usd } }),
+  phoenixWithdraw: (usd: number) => req<{ signature: string }>("/live/phoenix/withdraw", { method: "POST", json: { usd } }),
 
   me: () => req<Me>("/me"),
   reportProfile: (body: { wallets?: string[]; displayName?: string | null }) => req<Me["user"]>("/me", { method: "POST", json: body }),

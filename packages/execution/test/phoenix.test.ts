@@ -173,6 +173,67 @@ describe("PhoenixExecutor", () => {
   });
 });
 
+describe("withdrawal to the wallet", () => {
+  const CANONICAL = Keypair.generate().publicKey.toBase58();
+  const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  /** Trading switched off (the live switches at 0), a wallet that signs, and an RPC that records sends. */
+  function live(crossUsd: number, allowWithdraw: boolean, simErr: unknown = null) {
+    const kp = Keypair.generate();
+    const amounts: bigint[] = [];
+    const sent: VersionedTransaction[] = [];
+    const ix = (program: PublicKey) => async (p: { amount: bigint }) => {
+      amounts.push(p.amount);
+      return { programAddress: program.toBase58(), accounts: [{ address: kp.publicKey.toBase58(), role: 2 }], data: new Uint8Array([1]) };
+    };
+    const client = {
+      exchange: { ready: async () => ({ exchange: { canonicalMint: CANONICAL, usdcMint: USDC } }) },
+      ixs: { buildWithdrawFunds: ix(PHOENIX_PROGRAMS.phoenix), buildEmberWithdraw: ix(PHOENIX_PROGRAMS.ember) },
+    };
+    const fetch = (async (url: string) => new Response(JSON.stringify(new URL(url).pathname.includes("/markets") ? marketsJson : traderState({ crossUsd })), { status: 200 })) as typeof globalThis.fetch;
+    const rpc: PhoenixRpc = {
+      getLatestBlockhash: async () => ({ blockhash: BLOCKHASH, lastValidBlockHeight: 1 }),
+      simulateTransaction: async () => ({ value: { err: simErr, logs: [], unitsConsumed: 55_000 } }),
+      sendRawTransaction: async (raw) => {
+        sent.push(VersionedTransaction.deserialize(raw));
+        return "sig-out";
+      },
+      confirmTransaction: async () => ({ value: { err: null } }),
+    };
+    const signer = {
+      publicKey: kp.publicKey,
+      signTransaction: async (tx: VersionedTransaction) => {
+        const report = inspectPhoenixTransaction(tx, kp.publicKey.toBase58());
+        if (!report.ok) throw new Error(report.violations.join("; "));
+        tx.sign([kp]);
+        return tx;
+      },
+    };
+    return { ex: new PhoenixExecutor({ signer, rpc, client: client as never, fetch, dryRun: true, allowSend: false, allowWithdraw }), amounts, sent };
+  }
+
+  it("passes the signing checks and still goes out when trading is switched off", async () => {
+    const { ex, amounts, sent } = live(20, true);
+    expect(await ex.withdraw(12.34)).toBe("sig-out");
+    expect(amounts).toEqual([12_340_000n, 12_340_000n]);
+    expect(sent).toHaveLength(1);
+  });
+
+  it("never sends more than is free, nor an amount that rounds to nothing", async () => {
+    const { ex, sent } = live(5, true);
+    await expect(ex.withdraw(5.01)).rejects.toThrow(/only \$5\.00 is free/);
+    await expect(ex.withdraw(0.0000001)).rejects.toThrow(/positive/);
+    expect(sent).toHaveLength(0);
+  });
+
+  it("does not sign when the simulation fails, or in a plain dry run", async () => {
+    const bad = live(20, true, { InstructionError: [3, "Custom"] });
+    await expect(bad.ex.withdraw(5)).rejects.toThrow(/refuse/);
+    const dry = live(20, false);
+    await expect(dry.ex.withdraw(5)).rejects.toThrow(/dry run/);
+    expect([...bad.sent, ...dry.sent]).toHaveLength(0);
+  });
+});
+
 describe("inspectPhoenixTransaction", () => {
   const phx = toWeb3Instruction({ programAddress: PHOENIX_PROGRAMS.phoenix.toBase58(), accounts: [{ address: user.toBase58(), role: 3 }], data: new Uint8Array([1]) });
   it("accepts Phoenix instructions paid and signed by the user", () => {

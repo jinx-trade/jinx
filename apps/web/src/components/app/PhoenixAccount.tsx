@@ -14,6 +14,7 @@ const field = "h-10 w-full rounded-[10px] border border-line-2 bg-card px-3 text
 export function PhoenixAccount({ walletUsdc, onChange }: { walletUsdc: number | null; onChange?: () => Promise<unknown> | void }) {
   const status = useApi(() => api.phoenixStatus(), [], { pollMs: 20_000 });
   const [amount, setAmount] = useState("");
+  const [out, setOut] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -27,6 +28,8 @@ export function PhoenixAccount({ walletUsdc, onChange }: { walletUsdc: number | 
   if (!s.wallet) return null;
   const a = s.account;
   const n = Number(amount);
+  const o = Number(out);
+  const free = Math.floor((a?.withdrawableUsd ?? 0) * 100) / 100;
 
   const run = async (label: string, fn: () => Promise<string | null>) => {
     setBusy(label);
@@ -86,6 +89,26 @@ export function PhoenixAccount({ walletUsdc, onChange }: { walletUsdc: number | 
           >
             {busy === "deposit" ? "Moving…" : n > 0 ? `Move ${fmtUsd(n, 2)}` : "Move USDC"}
           </Btn>
+          {free > 0 && (
+            <>
+              <div className="mt-5 text-[13px] font-medium text-ink">Move USDC back to your wallet</div>
+              <div className="mt-2 flex gap-2">
+                <input className={field} inputMode="decimal" placeholder="Amount (USDC)" value={out} onChange={(e) => setOut(e.target.value.replace(/[^\d.]/g, ""))} />
+                <button type="button" onClick={() => setOut(String(free))} className="shrink-0 rounded-[10px] px-3 text-[13px] text-muted hover:text-ink">
+                  Max
+                </button>
+              </div>
+              <div className="mt-1.5 text-[12.5px] text-muted">Free to move: {free.toFixed(2)} USDC. Money in open positions frees up when they close.</div>
+              <Btn
+                variant="ghost"
+                className="mt-3 w-full"
+                onClick={() => void run("withdraw", async () => (await api.phoenixWithdraw(o), (setOut(""), `Moved ${fmtUsd(o, 2)} back to your wallet.`)))}
+                disabled={busy != null || !(o > 0) || o > free}
+              >
+                {busy === "withdraw" ? "Moving…" : o > 0 ? `Move ${fmtUsd(o, 2)} back` : "Move back"}
+              </Btn>
+            </>
+          )}
         </>
       )}
       {done && <p className="mt-3 rounded-[10px] bg-[var(--long-soft)] px-3.5 py-2.5 text-[13px] text-ink">{done}</p>}

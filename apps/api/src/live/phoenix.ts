@@ -102,6 +102,7 @@ export class PhoenixLive {
       builder: this.cfg.builderAuthority ? { authority: this.cfg.builderAuthority } : null,
       allowSend: this.cfg.enabled,
       dryRun: !this.cfg.enabled,
+      allowWithdraw: true,
       sentStore: {
         get: (id) => this.accounts.kvGet(`phxsent:${id}`) || null,
         set: (id, sig) => this.accounts.kvSet(`phxsent:${id}`, sig),
@@ -139,6 +140,11 @@ export class PhoenixLive {
   /** Moves `usd` of USDC from the wallet into its Phoenix account. */
   async deposit(userId: string, usd: number): Promise<{ signature: string }> {
     return { signature: await this.executorFor(userId).deposit(usd) };
+  }
+
+  /** Moves `usd` of free USDC from the Phoenix account back to the same wallet, also when trading is off. */
+  async withdraw(userId: string, usd: number): Promise<{ signature: string }> {
+    return { signature: await this.executorFor(userId).withdraw(usd) };
   }
 
   /** A run can deploy: Phoenix is on, the wallet is registered and its Phoenix account holds USDC. */
