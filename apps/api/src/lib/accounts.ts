@@ -324,6 +324,12 @@ export class Accounts {
       .run(userId, day);
   }
 
+  /** Give one use back (a draft that came to nothing). */
+  refundAiUse(userId: string, now = Date.now()) {
+    const day = new Date(now).toISOString().slice(0, 10);
+    this.db.prepare("UPDATE ai_usage SET count = count - 1 WHERE user_id = ? AND day = ? AND count > 0").run(userId, day);
+  }
+
   /* ---------------- key/value ---------------- */
 
   kvGet(key: string): string | null {

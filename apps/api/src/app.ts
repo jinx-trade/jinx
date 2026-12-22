@@ -19,7 +19,7 @@ import { Instrument as InstrumentSchema } from "@jinx/strategy";
 import { INTERVAL_MS, type CandleInterval, type Catalog, type MarketData, type Product } from "@jinx/venues";
 import type { Engine, EngineEvent } from "@jinx/engine";
 import type { StrategyLibrary } from "./lib/library.ts";
-import { aiStatus, generateStrategy, GenerationError } from "./ai/generate.ts";
+import { aiStatus, generateStrategy, GenerationError, hasCredentials } from "./ai/generate.ts";
 import { handleRpc } from "./mcp/server.ts";
 import { INSTRUCTIONS as MCP_INSTRUCTIONS, TOOLS as MCP_TOOLS, type McpCtx, type RunView } from "./mcp/tools.ts";
 import { runBacktest, type BacktestDeps } from "./backtest/run.ts";
@@ -363,6 +363,23 @@ export function createApp(deps: AppDeps) {
     accounts.recordAiUse(me);
     accounts.recordAiUse(all);
     return user;
+  };
+  /**
+   * A draft that came to nothing doesn't count against the visitor. The ceiling for everyone together
+   * still counts it when Claude is switched on, since the attempt cost money. Requests per minute are
+   * limited either way.
+   */
+  const drafting = async <T>(c: Context, run: () => Promise<T>): Promise<T> => {
+    const signedIn = await optionalUser(c).catch(() => null);
+    try {
+      return await run();
+    } catch (e) {
+      if (e instanceof GenerationError && accounts && authEnabled && (!signedIn || isGuest(signedIn))) {
+        accounts.refundAiUse(`anon:ai:${visitorKey(c)}`);
+        if (!hasCredentials()) accounts.refundAiUse("anon:ai:*");
+      }
+      throw e;
+    }
   };
 
   const origins = deps.webOrigins;
@@ -1074,7 +1091,7 @@ export function createApp(deps: AppDeps) {
       draft: async (idea) => {
         if (userId) await checkAiQuota({ id: userId });
         else await allowVisitor(c, "ai");
-        const r = await generateStrategy(idea, { catalog });
+        const r = userId ? await generateStrategy(idea, { catalog }) : await drafting(c, () => generateStrategy(idea, { catalog }));
         const id = randomBytes(8).toString("hex").slice(0, 12);
         accounts?.kvSet(`draft:${id}`, JSON.stringify({ id, strategy: r.strategy, thesis: idea, tweetId: "", author: userId ? "mcp:user" : "mcp", at: Date.now() }));
         return { id, strategy: r.strategy, rationale: r.rationale, warnings: r.warnings.map((w) => (typeof w === "string" ? w : (w as { message?: string }).message ?? String(w))), ai: r.source !== "template" };
@@ -1327,7 +1344,7 @@ export function createApp(deps: AppDeps) {
     const { thesis, images } = IdeaBody.parse(await c.req.json());
     await allowVisitor(c, "ai");
     try {
-      const r = await generateStrategy(thesis, { catalog, images });
+      const r = await drafting(c, () => generateStrategy(thesis, { catalog, images }));
       return c.json({ ...r, graph: toGraph(r.strategy) });
     } catch (e) {
       if (e instanceof GenerationError) return c.json({ error: e.message }, 422);
@@ -1341,11 +1358,11 @@ export function createApp(deps: AppDeps) {
     await allowVisitor(c, "ai");
     return streamSSE(c, async (stream) => {
       try {
-        const r = await generateStrategy(thesis, {
+        const r = await drafting(c, () => generateStrategy(thesis, {
           catalog,
           images,
           onProgress: (p) => void stream.writeSSE({ event: "progress", data: JSON.stringify(p) }),
-        });
+        }));
         await stream.writeSSE({ event: "result", data: JSON.stringify({ ...r, graph: toGraph(r.strategy) }) });
       } catch (e) {
         await stream.writeSSE({ event: "error", data: JSON.stringify({ error: (e as Error).message }) });
@@ -1361,10 +1378,10 @@ export function createApp(deps: AppDeps) {
     await allowVisitor(c, "ai");
     return streamSSE(c, async (stream) => {
       try {
-        const r = await generateStrategy(base.strategy.thesis, {
+        const r = await drafting(c, () => generateStrategy(base.strategy.thesis, {
           catalog,
           onProgress: (p) => void stream.writeSSE({ event: "progress", data: JSON.stringify(p) }),
-        }, { base: base.strategy, instruction: body.instruction });
+        }, { base: base.strategy, instruction: body.instruction }));
         await stream.writeSSE({ event: "result", data: JSON.stringify({ ...r, graph: toGraph(r.strategy) }) });
       } catch (e) {
         await stream.writeSSE({ event: "error", data: JSON.stringify({ error: (e as Error).message }) });

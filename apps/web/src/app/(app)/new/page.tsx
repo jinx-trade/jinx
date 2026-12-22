@@ -390,7 +390,7 @@ function Builder() {
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0 space-y-5">
               <div>
-                <p className="text-[13px] text-muted">{goingLive && !history.length && !result.rationale ? "From your practice run" : editing && !history.length && !result.rationale ? "Editing a copy" : result.source === "claude" ? "Drafted by Claude" : "Drafted from a template"}</p>
+                <p className="text-[13px] text-muted">{goingLive && !history.length && !result.rationale ? "From your practice run" : editing && !history.length && !result.rationale ? "Editing a copy" : result.source === "claude" ? "Drafted by Claude" : "Drafted without AI"}</p>
                 <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.025em] text-ink">{strategy.name}</h2>
                 {result.rationale && <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-ink-2">{result.rationale}</p>}
               </div>

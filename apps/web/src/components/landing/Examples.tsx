@@ -8,7 +8,7 @@ import { Section } from "./Section";
 type Part = string | { r: string } | { a: string };
 const EXAMPLES: { parts: Part[]; market: string }[] = [
   {
-    parts: ["If ", { a: "BTC" }, { r: "BTC funding flips negative" }, " while ", { r: "the price holds" }, ", ", { r: "go long 3× with $500" }, "."],
+    parts: ["If ", { a: "BTC" }, { r: "BTC funding flips negative" }, " while ", { r: "it is up on the day" }, ", ", { r: "go long 3× with $500" }, "."],
     market: "Perps on Phoenix",
   },
   {
@@ -20,7 +20,7 @@ const EXAMPLES: { parts: Part[]; market: string }[] = [
     market: "Perps on Phoenix",
   },
   {
-    parts: ["Buy NO on ", { r: "Vitality winning the PGL Major" }, " if ", { r: "their odds pass 45%" }, ". ", { r: "Sell under 30%" }, "."],
+    parts: ["Buy NO on ", { r: "Bitcoin falling to $40,000 this year" }, " if ", { r: "the odds pass 45%" }, ". ", { r: "Sell under 30%" }, "."],
     market: "Predictions on Jupiter",
   },
   {

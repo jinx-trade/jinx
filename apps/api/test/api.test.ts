@@ -5,7 +5,6 @@ import { join } from "node:path";
 import type { Instrument } from "@jinx/strategy";
 import type { Catalog, MarketListing, Product } from "@jinx/venues";
 import type { DeploymentRecord, DeploymentSnapshot, Engine, EngineEvent } from "@jinx/engine";
-import { templateStrategy } from "../src/ai/template.ts";
 import { SYSTEM_PROMPT } from "../src/ai/prompt.ts";
 import { examples } from "@jinx/strategy/examples";
 import { Accounts } from "../src/lib/accounts.ts";
@@ -38,32 +37,6 @@ const fakeCatalog: Catalog = {
     return rows.filter((r) => !s || r.label.toUpperCase().includes(s) || (r.name ?? "").toUpperCase().includes(s));
   },
 };
-
-describe("template generator", () => {
-  it("turns a Solana token idea into an alerts-only watcher (Jinx trades perps and prediction markets only)", async () => {
-    const r = await templateStrategy("Ape into $BONK before it rips", fakeCatalog);
-    expect(r.strategy.actions.every((a) => a.type === "notify")).toBe(true);
-  });
-
-  it("routes macro theses to prediction markets + perps", async () => {
-    const r = await templateStrategy("The Fed cuts in December and nobody is positioned", fakeCatalog);
-    const outcome = r.strategy.actions.find((a) => a.type === "open" && a.instrument.kind === "outcome");
-    expect(outcome?.type === "open" && outcome.instrument.kind === "outcome" && outcome.instrument.market).toBe("fed-dec");
-  });
-
-  it("routes stock theses to Phoenix stock perps", async () => {
-    const r = await templateStrategy("NVDA rips into earnings", fakeCatalog);
-    const open = r.strategy.actions.find((a) => a.type === "open");
-    expect(open?.type === "open" && open.instrument.kind === "perp" && open.instrument).toMatchObject({ venue: "phoenix", symbol: "NVDA" });
-  });
-
-  it("always returns a valid strategy", async () => {
-    for (const t of ["", "hello world", "short ETH if funding is crowded", "long ETH 20x if it breaks 2600"]) {
-      const r = await templateStrategy(t || "x y z", fakeCatalog);
-      expect(r.strategy.schemaVersion).toBe(1);
-    }
-  });
-});
 
 describe("system prompt", () => {
   it("documents every signal kind and stays deterministic", () => {
@@ -175,11 +148,15 @@ describe("HTTP API", () => {
   it("generates from a thesis (template mode without credentials)", async () => {
     const prev = process.env.ANTHROPIC_API_KEY;
     delete process.env.ANTHROPIC_API_KEY;
-    const r = await post("/ai/generate", { thesis: "NVDA rips into earnings" });
+    const r = await post("/ai/generate", { thesis: "Long NVDA 2x if it rises 3% in a day and funding is negative" });
     expect(r.status).toBe(200);
     const body = (await r.json()) as { source: string; graph: { nodes: unknown[] } };
     expect(body.source).toBe("template");
     expect(body.graph.nodes.length).toBeGreaterThan(3);
+    // An idea it can't read in full is refused, never guessed at.
+    const vague = await post("/ai/generate", { thesis: "NVDA rips into earnings" });
+    expect(vague.status).toBe(422);
+    expect(((await vague.json()) as { error: string }).error).toMatch(/Nothing was created/);
     if (prev) process.env.ANTHROPIC_API_KEY = prev;
   });
 

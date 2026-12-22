@@ -332,7 +332,7 @@ if (solana && solCfg.authorizationKey) {
 onAiOutage(({ down, reason, since }) => {
   const mins = Math.max(1, Math.round((Date.now() - since) / 60_000));
   const text = down
-    ? `◆ Jinx ops\nAI drafting is DOWN: ${reason}. People who try to draft a strategy now get an error, nothing is created.${/credits/.test(reason) ? " Top up at console.anthropic.com → Billing." : ""}`
+    ? `◆ Jinx ops\nAI drafting is DOWN: ${reason}. Only plainly written ideas can be drafted now; edits and pictures get an error.${/credits/.test(reason) ? " Top up at console.anthropic.com → Billing." : ""}`
     : `◆ Jinx ops\nAI drafting is back (was down ${mins} min: ${reason}).`;
   const owners = solana?.ownerIds() ?? [];
   void Promise.all(owners.map((id) => telegram?.sendToUser(id, text).catch(() => false) ?? false)).then((sent) => {
@@ -383,7 +383,7 @@ const server = serve({ fetch: app.fetch, port: PORT, hostname: HOST }, (info) =>
     `  solana: ${solana ? `${solCfg.enabled ? "ON" : "off (JINX_SOL_LIVE=1 to enable)"} · signer ${solCfg.authorizationKey ? "set" : "needs PRIVY_AUTHORIZATION_KEY"} · rpc ${new URL(solCfg.rpcUrl).host} · cap ${solCfg.maxAllocationUsd != null ? `$${solCfg.maxAllocationUsd}` : "none"} · jupiter ${solCfg.jupiterApiKey ? "api key" : "free tier (JUPITER_API_KEY)"}` : "unavailable (needs Privy)"}`
   );
   console.log(`  phoenix perps: ${phoenix ? `${phoenixCfg.enabled ? "ON" : "simulate only (JINX_PHOENIX_LIVE=1 to trade)"} · builder fee ${phoenixCfg.builderAuthority ? "on" : "off (PHOENIX_BUILDER_AUTHORITY)"}` : "unavailable (needs Privy)"}`);
-  console.log(`  AI generation: ${process.env.ANTHROPIC_API_KEY ? "Claude (claude-opus-5-5)" : "template fallback (set ANTHROPIC_API_KEY for Claude)"}`);
+  console.log(`  AI generation: ${process.env.ANTHROPIC_API_KEY ? "Claude (claude-opus-5-5)" : "plain sentences only (set ANTHROPIC_API_KEY for Claude)"}`);
 });
 
 // Replace placeholder instruments in seeded examples with real ones (best effort, in the background).

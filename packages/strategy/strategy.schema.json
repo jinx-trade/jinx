@@ -60,18 +60,22 @@
                             "const": "perp"
                           },
                           "venue": {
+                            "default": "phoenix",
                             "type": "string",
-                            "const": "hyperliquid"
+                            "enum": [
+                              "phoenix",
+                              "hyperliquid"
+                            ]
                           },
                           "dex": {
-                            "description": "HIP-3 deployer dex name; omit for core Hyperliquid perps",
+                            "description": "Legacy field from older strategies; never set for Phoenix",
                             "type": "string",
                             "minLength": 1
                           },
                           "symbol": {
                             "type": "string",
                             "minLength": 1,
-                            "description": "Market symbol, e.g. BTC, NVDA, WHEAT"
+                            "description": "Market symbol as Phoenix lists it, e.g. SOL, BTC, NVDA, GOLD"
                           },
                           "assetClass": {
                             "default": "crypto",
@@ -88,7 +92,6 @@
                         },
                         "required": [
                           "kind",
-                          "venue",
                           "symbol"
                         ]
                       },
@@ -157,7 +160,7 @@
                           },
                           "route": {
                             "default": "auto",
-                            "description": "Execution route; auto lets the router pick (Jupiter, or the launchpad curve before migration)",
+                            "description": "Legacy field from older strategies",
                             "type": "string",
                             "enum": [
                               "auto",
@@ -229,45 +232,119 @@
                         "properties": {
                           "kind": {
                             "type": "string",
-                            "const": "option"
+                            "const": "synth"
                           },
                           "venue": {
                             "type": "string",
+                            "const": "papertrade"
+                          },
+                          "symbol": {
+                            "type": "string",
                             "enum": [
-                              "hyperliquid",
-                              "derive",
-                              "deribit"
+                              "BTC",
+                              "ETH"
                             ]
                           },
-                          "underlying": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "expiry": {
-                            "type": "string",
-                            "format": "date",
-                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                            "description": "YYYY-MM-DD"
-                          },
-                          "strike": {
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "right": {
+                          "assetClass": {
+                            "default": "crypto",
                             "type": "string",
                             "enum": [
-                              "call",
-                              "put"
+                              "crypto",
+                              "equity",
+                              "commodity",
+                              "fx",
+                              "index",
+                              "other"
                             ]
                           }
                         },
                         "required": [
                           "kind",
                           "venue",
-                          "underlying",
-                          "expiry",
-                          "strike",
-                          "right"
+                          "symbol"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "instrument"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "params"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "maxAgeSeconds": {
+                "description": "Values older than this count as unknown; defaults per kind",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "indicator"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "instrument": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "perp"
+                          },
+                          "venue": {
+                            "default": "phoenix",
+                            "type": "string",
+                            "enum": [
+                              "phoenix",
+                              "hyperliquid"
+                            ]
+                          },
+                          "dex": {
+                            "description": "Legacy field from older strategies; never set for Phoenix",
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "symbol": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Market symbol as Phoenix lists it, e.g. SOL, BTC, NVDA, GOLD"
+                          },
+                          "assetClass": {
+                            "default": "crypto",
+                            "type": "string",
+                            "enum": [
+                              "crypto",
+                              "equity",
+                              "commodity",
+                              "fx",
+                              "index",
+                              "other"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "symbol"
                         ]
                       },
                       {
@@ -275,44 +352,131 @@
                         "properties": {
                           "kind": {
                             "type": "string",
-                            "const": "lp"
+                            "const": "spot"
                           },
                           "venue": {
                             "type": "string",
-                            "const": "meteora"
-                          },
-                          "pool": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
-                            "description": "The DLMM pool (pair) address, copied exactly from the search"
+                            "const": "hyperliquid"
                           },
                           "symbol": {
                             "type": "string",
                             "minLength": 1,
-                            "description": "Pair name for display, e.g. SOL-USDC"
+                            "description": "Spot pair, e.g. HYPE/USDC"
                           },
-                          "baseMint": {
+                          "assetClass": {
+                            "default": "crypto",
                             "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "quoteMint": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "quoteSymbol": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "e.g. USDC or SOL"
+                            "enum": [
+                              "crypto",
+                              "equity",
+                              "commodity",
+                              "fx",
+                              "index",
+                              "other"
+                            ]
                           }
                         },
                         "required": [
                           "kind",
                           "venue",
-                          "pool",
-                          "symbol",
-                          "baseMint",
-                          "quoteMint",
-                          "quoteSymbol"
+                          "symbol"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "token"
+                          },
+                          "chain": {
+                            "type": "string",
+                            "const": "solana"
+                          },
+                          "mint": {
+                            "type": "string",
+                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+                          },
+                          "symbol": {
+                            "description": "Display only; the mint is the identity",
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "quote": {
+                            "default": "SOL",
+                            "type": "string",
+                            "enum": [
+                              "SOL",
+                              "USDC"
+                            ]
+                          },
+                          "route": {
+                            "default": "auto",
+                            "description": "Legacy field from older strategies",
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "jupiter",
+                              "pumpfun",
+                              "meteora",
+                              "raydium"
+                            ]
+                          },
+                          "assetClass": {
+                            "default": "crypto",
+                            "type": "string",
+                            "enum": [
+                              "crypto",
+                              "equity",
+                              "commodity",
+                              "fx",
+                              "index",
+                              "other"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "chain",
+                          "mint"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "outcome"
+                          },
+                          "venue": {
+                            "type": "string",
+                            "enum": [
+                              "hyperliquid",
+                              "jupiter",
+                              "polymarket"
+                            ],
+                            "description": "polymarket: watch-only odds (signals), not tradable yet"
+                          },
+                          "market": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Venue market id"
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Outcome to hold, e.g. YES or NO"
+                          },
+                          "question": {
+                            "description": "Display only",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "venue",
+                          "market",
+                          "outcome"
                         ]
                       },
                       {
@@ -351,71 +515,29 @@
                           "venue",
                           "symbol"
                         ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
-                            "const": "lend"
-                          },
-                          "venue": {
-                            "type": "string",
-                            "enum": [
-                              "kamino",
-                              "jupiter"
-                            ]
-                          },
-                          "market": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "reserve": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "mint": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "symbol": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 20
-                          },
-                          "decimals": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 18
-                          },
-                          "marketName": {
-                            "type": "string",
-                            "maxLength": 60
-                          },
-                          "assetClass": {
-                            "default": "crypto",
-                            "type": "string",
-                            "enum": [
-                              "crypto",
-                              "equity",
-                              "commodity",
-                              "fx",
-                              "index",
-                              "other"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "kind",
-                          "venue",
-                          "market",
-                          "reserve",
-                          "mint",
-                          "symbol",
-                          "decimals"
-                        ]
                       }
                     ]
+                  },
+                  "interval": {
+                    "default": "1h",
+                    "description": "Bar size",
+                    "type": "string",
+                    "enum": [
+                      "1m",
+                      "5m",
+                      "15m",
+                      "30m",
+                      "1h",
+                      "4h",
+                      "1d",
+                      "1w"
+                    ]
+                  },
+                  "length": {
+                    "description": "Period for the *_n fields",
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 300
                   }
                 },
                 "required": [
@@ -461,18 +583,22 @@
                         "const": "perp"
                       },
                       "venue": {
+                        "default": "phoenix",
                         "type": "string",
-                        "const": "hyperliquid"
+                        "enum": [
+                          "phoenix",
+                          "hyperliquid"
+                        ]
                       },
                       "dex": {
-                        "description": "HIP-3 deployer dex name; omit for core Hyperliquid perps",
+                        "description": "Legacy field from older strategies; never set for Phoenix",
                         "type": "string",
                         "minLength": 1
                       },
                       "symbol": {
                         "type": "string",
                         "minLength": 1,
-                        "description": "Market symbol, e.g. BTC, NVDA, WHEAT"
+                        "description": "Market symbol as Phoenix lists it, e.g. SOL, BTC, NVDA, GOLD"
                       },
                       "assetClass": {
                         "default": "crypto",
@@ -489,7 +615,6 @@
                     },
                     "required": [
                       "kind",
-                      "venue",
                       "symbol"
                     ]
                   }
@@ -539,18 +664,22 @@
                             "const": "perp"
                           },
                           "venue": {
+                            "default": "phoenix",
                             "type": "string",
-                            "const": "hyperliquid"
+                            "enum": [
+                              "phoenix",
+                              "hyperliquid"
+                            ]
                           },
                           "dex": {
-                            "description": "HIP-3 deployer dex name; omit for core Hyperliquid perps",
+                            "description": "Legacy field from older strategies; never set for Phoenix",
                             "type": "string",
                             "minLength": 1
                           },
                           "symbol": {
                             "type": "string",
                             "minLength": 1,
-                            "description": "Market symbol, e.g. BTC, NVDA, WHEAT"
+                            "description": "Market symbol as Phoenix lists it, e.g. SOL, BTC, NVDA, GOLD"
                           },
                           "assetClass": {
                             "default": "crypto",
@@ -567,7 +696,6 @@
                         },
                         "required": [
                           "kind",
-                          "venue",
                           "symbol"
                         ]
                       },
@@ -636,7 +764,7 @@
                           },
                           "route": {
                             "default": "auto",
-                            "description": "Execution route; auto lets the router pick (Jupiter, or the launchpad curve before migration)",
+                            "description": "Legacy field from older strategies",
                             "type": "string",
                             "enum": [
                               "auto",
@@ -708,97 +836,6 @@
                         "properties": {
                           "kind": {
                             "type": "string",
-                            "const": "option"
-                          },
-                          "venue": {
-                            "type": "string",
-                            "enum": [
-                              "hyperliquid",
-                              "derive",
-                              "deribit"
-                            ]
-                          },
-                          "underlying": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "expiry": {
-                            "type": "string",
-                            "format": "date",
-                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                            "description": "YYYY-MM-DD"
-                          },
-                          "strike": {
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "right": {
-                            "type": "string",
-                            "enum": [
-                              "call",
-                              "put"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "kind",
-                          "venue",
-                          "underlying",
-                          "expiry",
-                          "strike",
-                          "right"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
-                            "const": "lp"
-                          },
-                          "venue": {
-                            "type": "string",
-                            "const": "meteora"
-                          },
-                          "pool": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
-                            "description": "The DLMM pool (pair) address, copied exactly from the search"
-                          },
-                          "symbol": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Pair name for display, e.g. SOL-USDC"
-                          },
-                          "baseMint": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "quoteMint": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "quoteSymbol": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "e.g. USDC or SOL"
-                          }
-                        },
-                        "required": [
-                          "kind",
-                          "venue",
-                          "pool",
-                          "symbol",
-                          "baseMint",
-                          "quoteMint",
-                          "quoteSymbol"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
                             "const": "synth"
                           },
                           "venue": {
@@ -830,69 +867,6 @@
                           "venue",
                           "symbol"
                         ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
-                            "const": "lend"
-                          },
-                          "venue": {
-                            "type": "string",
-                            "enum": [
-                              "kamino",
-                              "jupiter"
-                            ]
-                          },
-                          "market": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "reserve": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "mint": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "symbol": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 20
-                          },
-                          "decimals": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 18
-                          },
-                          "marketName": {
-                            "type": "string",
-                            "maxLength": 60
-                          },
-                          "assetClass": {
-                            "default": "crypto",
-                            "type": "string",
-                            "enum": [
-                              "crypto",
-                              "equity",
-                              "commodity",
-                              "fx",
-                              "index",
-                              "other"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "kind",
-                          "venue",
-                          "market",
-                          "reserve",
-                          "mint",
-                          "symbol",
-                          "decimals"
-                        ]
                       }
                     ]
                   }
@@ -900,6 +874,45 @@
                 "required": [
                   "instrument"
                 ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "params"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "maxAgeSeconds": {
+                "description": "Values older than this count as unknown; defaults per kind",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "liquidations"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "coin": {
+                    "description": "Perp coin, e.g. BTC; omit for the whole market",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  }
+                }
               }
             },
             "required": [
@@ -1333,6 +1346,10 @@
                       "earnings",
                       "fomc",
                       "cpi",
+                      "nfp",
+                      "ecb",
+                      "boj",
+                      "boe",
                       "custom"
                     ]
                   },
@@ -1621,6 +1638,205 @@
               },
               "kind": {
                 "type": "string",
+                "const": "match"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "league": {
+                    "type": "string",
+                    "enum": [
+                      "epl",
+                      "laliga",
+                      "bundesliga",
+                      "seriea",
+                      "ligue1",
+                      "eredivisie",
+                      "primeira",
+                      "mls",
+                      "ucl",
+                      "uel",
+                      "uecl",
+                      "fa_cup",
+                      "efl_cup",
+                      "world_cup",
+                      "nba",
+                      "wnba",
+                      "ncaab",
+                      "nfl",
+                      "ncaaf",
+                      "mlb",
+                      "nhl"
+                    ]
+                  },
+                  "team": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60,
+                    "description": "The team whose side the fields are from, e.g. \"Manchester United\""
+                  },
+                  "opponent": {
+                    "description": "Pins the game against this team",
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  },
+                  "date": {
+                    "description": "Pins the game on this day (YYYY-MM-DD)",
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "player": {
+                    "description": "A player to check the line-ups for, e.g. \"Haaland\" (either side)",
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  }
+                },
+                "required": [
+                  "league",
+                  "team"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "params"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "maxAgeSeconds": {
+                "description": "Values older than this count as unknown; defaults per kind",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "sky"
+              },
+              "params": {
+                "type": "object",
+                "properties": {}
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "params"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "maxAgeSeconds": {
+                "description": "Values older than this count as unknown; defaults per kind",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "space_weather"
+              },
+              "params": {
+                "type": "object",
+                "properties": {}
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "params"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "maxAgeSeconds": {
+                "description": "Values older than this count as unknown; defaults per kind",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "const": "unlock"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "coin": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20,
+                    "description": "The token's ticker, e.g. \"ARB\", \"SUI\", \"ZRO\""
+                  },
+                  "project": {
+                    "description": "DefiLlama emissions project, only when the coin isn't one Jinx knows",
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  }
+                },
+                "required": [
+                  "coin"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "params"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "maxAgeSeconds": {
+                "description": "Values older than this count as unknown; defaults per kind",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
                 "const": "position"
               },
               "params": {
@@ -1636,18 +1852,22 @@
                             "const": "perp"
                           },
                           "venue": {
+                            "default": "phoenix",
                             "type": "string",
-                            "const": "hyperliquid"
+                            "enum": [
+                              "phoenix",
+                              "hyperliquid"
+                            ]
                           },
                           "dex": {
-                            "description": "HIP-3 deployer dex name; omit for core Hyperliquid perps",
+                            "description": "Legacy field from older strategies; never set for Phoenix",
                             "type": "string",
                             "minLength": 1
                           },
                           "symbol": {
                             "type": "string",
                             "minLength": 1,
-                            "description": "Market symbol, e.g. BTC, NVDA, WHEAT"
+                            "description": "Market symbol as Phoenix lists it, e.g. SOL, BTC, NVDA, GOLD"
                           },
                           "assetClass": {
                             "default": "crypto",
@@ -1664,7 +1884,6 @@
                         },
                         "required": [
                           "kind",
-                          "venue",
                           "symbol"
                         ]
                       },
@@ -1733,7 +1952,7 @@
                           },
                           "route": {
                             "default": "auto",
-                            "description": "Execution route; auto lets the router pick (Jupiter, or the launchpad curve before migration)",
+                            "description": "Legacy field from older strategies",
                             "type": "string",
                             "enum": [
                               "auto",
@@ -1805,97 +2024,6 @@
                         "properties": {
                           "kind": {
                             "type": "string",
-                            "const": "option"
-                          },
-                          "venue": {
-                            "type": "string",
-                            "enum": [
-                              "hyperliquid",
-                              "derive",
-                              "deribit"
-                            ]
-                          },
-                          "underlying": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "expiry": {
-                            "type": "string",
-                            "format": "date",
-                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                            "description": "YYYY-MM-DD"
-                          },
-                          "strike": {
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "right": {
-                            "type": "string",
-                            "enum": [
-                              "call",
-                              "put"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "kind",
-                          "venue",
-                          "underlying",
-                          "expiry",
-                          "strike",
-                          "right"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
-                            "const": "lp"
-                          },
-                          "venue": {
-                            "type": "string",
-                            "const": "meteora"
-                          },
-                          "pool": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
-                            "description": "The DLMM pool (pair) address, copied exactly from the search"
-                          },
-                          "symbol": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Pair name for display, e.g. SOL-USDC"
-                          },
-                          "baseMint": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "quoteMint": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "quoteSymbol": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "e.g. USDC or SOL"
-                          }
-                        },
-                        "required": [
-                          "kind",
-                          "venue",
-                          "pool",
-                          "symbol",
-                          "baseMint",
-                          "quoteMint",
-                          "quoteSymbol"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
                             "const": "synth"
                           },
                           "venue": {
@@ -1926,69 +2054,6 @@
                           "kind",
                           "venue",
                           "symbol"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
-                            "const": "lend"
-                          },
-                          "venue": {
-                            "type": "string",
-                            "enum": [
-                              "kamino",
-                              "jupiter"
-                            ]
-                          },
-                          "market": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "reserve": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "mint": {
-                            "type": "string",
-                            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                          },
-                          "symbol": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 20
-                          },
-                          "decimals": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 18
-                          },
-                          "marketName": {
-                            "type": "string",
-                            "maxLength": 60
-                          },
-                          "assetClass": {
-                            "default": "crypto",
-                            "type": "string",
-                            "enum": [
-                              "crypto",
-                              "equity",
-                              "commodity",
-                              "fx",
-                              "index",
-                              "other"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "kind",
-                          "venue",
-                          "market",
-                          "reserve",
-                          "mint",
-                          "symbol",
-                          "decimals"
                         ]
                       }
                     ]
@@ -2088,18 +2153,22 @@
                         "const": "perp"
                       },
                       "venue": {
+                        "default": "phoenix",
                         "type": "string",
-                        "const": "hyperliquid"
+                        "enum": [
+                          "phoenix",
+                          "hyperliquid"
+                        ]
                       },
                       "dex": {
-                        "description": "HIP-3 deployer dex name; omit for core Hyperliquid perps",
+                        "description": "Legacy field from older strategies; never set for Phoenix",
                         "type": "string",
                         "minLength": 1
                       },
                       "symbol": {
                         "type": "string",
                         "minLength": 1,
-                        "description": "Market symbol, e.g. BTC, NVDA, WHEAT"
+                        "description": "Market symbol as Phoenix lists it, e.g. SOL, BTC, NVDA, GOLD"
                       },
                       "assetClass": {
                         "default": "crypto",
@@ -2116,7 +2185,6 @@
                     },
                     "required": [
                       "kind",
-                      "venue",
                       "symbol"
                     ]
                   },
@@ -2185,7 +2253,7 @@
                       },
                       "route": {
                         "default": "auto",
-                        "description": "Execution route; auto lets the router pick (Jupiter, or the launchpad curve before migration)",
+                        "description": "Legacy field from older strategies",
                         "type": "string",
                         "enum": [
                           "auto",
@@ -2288,69 +2356,6 @@
                       "venue",
                       "symbol"
                     ]
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "type": "string",
-                        "const": "lend"
-                      },
-                      "venue": {
-                        "type": "string",
-                        "enum": [
-                          "kamino",
-                          "jupiter"
-                        ]
-                      },
-                      "market": {
-                        "type": "string",
-                        "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                      },
-                      "reserve": {
-                        "type": "string",
-                        "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                      },
-                      "mint": {
-                        "type": "string",
-                        "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                      },
-                      "symbol": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 20
-                      },
-                      "decimals": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 18
-                      },
-                      "marketName": {
-                        "type": "string",
-                        "maxLength": 60
-                      },
-                      "assetClass": {
-                        "default": "crypto",
-                        "type": "string",
-                        "enum": [
-                          "crypto",
-                          "equity",
-                          "commodity",
-                          "fx",
-                          "index",
-                          "other"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "venue",
-                      "market",
-                      "reserve",
-                      "mint",
-                      "symbol",
-                      "decimals"
-                    ]
                   }
                 ]
               },
@@ -2415,12 +2420,31 @@
                       "unit",
                       "value"
                     ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "unit": {
+                        "type": "string",
+                        "const": "supply_pct"
+                      },
+                      "value": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 10
+                      }
+                    },
+                    "required": [
+                      "unit",
+                      "value"
+                    ]
                   }
-                ]
+                ],
+                "description": "Perps: the margin put in, not the position. The position is size × leverage: $100 at 20× is a $2,000 position"
               },
               "leverage": {
                 "default": 1,
-                "description": "Perps only: up to 50× on Hyperliquid, up to 1000× on Papertrade",
+                "description": "Perps only; each Phoenix market has its own maximum",
                 "type": "number",
                 "minimum": 1,
                 "maximum": 1000
@@ -2510,6 +2534,18 @@
                         "required": [
                           "prob"
                         ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mcap": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "mcap"
+                        ]
                       }
                     ]
                   },
@@ -2565,6 +2601,18 @@
                         "required": [
                           "prob"
                         ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mcap": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "mcap"
+                        ]
                       }
                     ]
                   },
@@ -2576,6 +2624,260 @@
                   "timeExitHours": {
                     "type": "number",
                     "exclusiveMinimum": 0
+                  },
+                  "closeBeforeEndMinutes": {
+                    "description": "Prediction markets: sell this many minutes before the market stops trading, instead of holding to the result",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 43200
+                  },
+                  "takeProfits": {
+                    "description": "Take-profit ladder, lowest first: sell part of the position at each level (\"half at 2x, the rest at 5x\"); the last rung may sell what's left",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "pct": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 1000
+                                }
+                              },
+                              "required": [
+                                "pct"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "positionPct": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 1000
+                                }
+                              },
+                              "required": [
+                                "positionPct"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "price": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                }
+                              },
+                              "required": [
+                                "price"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "prob": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "exclusiveMaximum": 1
+                                }
+                              },
+                              "required": [
+                                "prob"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "mcap": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                }
+                              },
+                              "required": [
+                                "mcap"
+                              ]
+                            }
+                          ]
+                        },
+                        "sell": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1,
+                          "description": "Share of the position as opened (0–1): 0.5 = half of what was bought"
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "sell"
+                      ]
+                    }
+                  },
+                  "breakevenAfterTp": {
+                    "description": "After the first rung of takeProfits sells, the stop moves to the entry price",
+                    "type": "boolean"
+                  },
+                  "sellIf": {
+                    "description": "Solana tokens: sell everything when the token's health turns, checked while the position is open",
+                    "type": "object",
+                    "properties": {
+                      "liquidityBelowUsd": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "liquidityDropPct": {
+                        "description": "Liquidity fell this % since the buy",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "top10AbovePct": {
+                        "description": "The 10 largest holders own more than this % together",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "holdersBelow": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "holdersDropPct": {
+                        "description": "Holders fell this % since the buy",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "organicBelow": {
+                        "description": "Jupiter's organic score (0–100) fell under this",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "riskAbove": {
+                        "description": "Solana Tracker's risk score rose over this",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "devSellsPct": {
+                        "description": "The dev sold this % of what they held at the buy",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "insidersSellPct": {
+                        "description": "Insiders sold this % of what they held at the buy",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "rugged": {
+                        "description": "Sell if it's flagged as rugged",
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "buyMore": {
+                    "description": "Scale in on dips (DCA): add to the position at each level, nearest first; the entry becomes the average",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "pct": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 1000
+                                }
+                              },
+                              "required": [
+                                "pct"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "positionPct": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 1000
+                                }
+                              },
+                              "required": [
+                                "positionPct"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "price": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                }
+                              },
+                              "required": [
+                                "price"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "prob": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "exclusiveMaximum": 1
+                                }
+                              },
+                              "required": [
+                                "prob"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "mcap": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                }
+                              },
+                              "required": [
+                                "mcap"
+                              ]
+                            }
+                          ],
+                          "description": "How far against the position before adding: { pct } / { positionPct } down from the first buy, or a { price } / { mcap } to buy at"
+                        },
+                        "add": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 10,
+                          "description": "How much to add, as a multiple of the first buy: 1 = the same amount again"
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "add"
+                      ]
+                    }
+                  },
+                  "trailingFromPct": {
+                    "description": "The trailing stop only starts once the price is this % above entry (below, for shorts)",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 10000
                   }
                 }
               },
@@ -2595,331 +2897,6 @@
               "type",
               "instrument",
               "side",
-              "size"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[a-z][a-z0-9_]{0,39}$"
-              },
-              "label": {
-                "type": "string",
-                "maxLength": 60
-              },
-              "on": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "pattern": "^[a-z][a-z0-9_]{0,39}$"
-                },
-                "description": "Trigger ids; the action runs when any of them fires"
-              },
-              "type": {
-                "type": "string",
-                "const": "options"
-              },
-              "legs": {
-                "minItems": 1,
-                "maxItems": 4,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "instrument": {
-                      "type": "object",
-                      "properties": {
-                        "kind": {
-                          "type": "string",
-                          "const": "option"
-                        },
-                        "venue": {
-                          "type": "string",
-                          "enum": [
-                            "hyperliquid",
-                            "derive",
-                            "deribit"
-                          ]
-                        },
-                        "underlying": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "expiry": {
-                          "type": "string",
-                          "format": "date",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                          "description": "YYYY-MM-DD"
-                        },
-                        "strike": {
-                          "type": "number",
-                          "exclusiveMinimum": 0
-                        },
-                        "right": {
-                          "type": "string",
-                          "enum": [
-                            "call",
-                            "put"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "kind",
-                        "venue",
-                        "underlying",
-                        "expiry",
-                        "strike",
-                        "right"
-                      ]
-                    },
-                    "side": {
-                      "type": "string",
-                      "enum": [
-                        "buy",
-                        "sell"
-                      ]
-                    },
-                    "ratio": {
-                      "default": 1,
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 10
-                    }
-                  },
-                  "required": [
-                    "instrument",
-                    "side"
-                  ]
-                }
-              },
-              "size": {
-                "oneOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "unit": {
-                        "type": "string",
-                        "const": "pct_equity"
-                      },
-                      "value": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 100
-                      }
-                    },
-                    "required": [
-                      "unit",
-                      "value"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "unit": {
-                        "type": "string",
-                        "const": "usd"
-                      },
-                      "value": {
-                        "type": "number",
-                        "exclusiveMinimum": 0
-                      }
-                    },
-                    "required": [
-                      "unit",
-                      "value"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "unit": {
-                        "type": "string",
-                        "const": "native"
-                      },
-                      "value": {
-                        "type": "number",
-                        "exclusiveMinimum": 0
-                      }
-                    },
-                    "required": [
-                      "unit",
-                      "value"
-                    ]
-                  }
-                ],
-                "description": "Premium budget (debit) or max-loss budget (credit)"
-              },
-              "order": {
-                "default": {},
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "default": "market",
-                    "type": "string",
-                    "enum": [
-                      "market",
-                      "limit"
-                    ]
-                  },
-                  "limitPrice": {
-                    "type": "number",
-                    "exclusiveMinimum": 0
-                  },
-                  "maxSlippageBps": {
-                    "description": "Defaults to the risk policy",
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 5000
-                  },
-                  "maxPriceImpactBps": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 5000
-                  }
-                }
-              },
-              "exits": {
-                "default": {},
-                "type": "object",
-                "properties": {
-                  "takeProfit": {
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "pct": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "maximum": 1000
-                          }
-                        },
-                        "required": [
-                          "pct"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "positionPct": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "maximum": 1000
-                          }
-                        },
-                        "required": [
-                          "positionPct"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "price": {
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          }
-                        },
-                        "required": [
-                          "price"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "prob": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "exclusiveMaximum": 1
-                          }
-                        },
-                        "required": [
-                          "prob"
-                        ]
-                      }
-                    ]
-                  },
-                  "stopLoss": {
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "pct": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "maximum": 1000
-                          }
-                        },
-                        "required": [
-                          "pct"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "positionPct": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "maximum": 1000
-                          }
-                        },
-                        "required": [
-                          "positionPct"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "price": {
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          }
-                        },
-                        "required": [
-                          "price"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "prob": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "exclusiveMaximum": 1
-                          }
-                        },
-                        "required": [
-                          "prob"
-                        ]
-                      }
-                    ]
-                  },
-                  "trailingStopPct": {
-                    "type": "number",
-                    "exclusiveMinimum": 0,
-                    "maximum": 100
-                  },
-                  "timeExitHours": {
-                    "type": "number",
-                    "exclusiveMinimum": 0
-                  }
-                }
-              },
-              "reentry": {
-                "default": "never",
-                "type": "string",
-                "enum": [
-                  "never",
-                  "after_close"
-                ]
-              }
-            },
-            "required": [
-              "id",
-              "on",
-              "type",
-              "legs",
               "size"
             ]
           },
@@ -2966,18 +2943,22 @@
                                 "const": "perp"
                               },
                               "venue": {
+                                "default": "phoenix",
                                 "type": "string",
-                                "const": "hyperliquid"
+                                "enum": [
+                                  "phoenix",
+                                  "hyperliquid"
+                                ]
                               },
                               "dex": {
-                                "description": "HIP-3 deployer dex name; omit for core Hyperliquid perps",
+                                "description": "Legacy field from older strategies; never set for Phoenix",
                                 "type": "string",
                                 "minLength": 1
                               },
                               "symbol": {
                                 "type": "string",
                                 "minLength": 1,
-                                "description": "Market symbol, e.g. BTC, NVDA, WHEAT"
+                                "description": "Market symbol as Phoenix lists it, e.g. SOL, BTC, NVDA, GOLD"
                               },
                               "assetClass": {
                                 "default": "crypto",
@@ -2994,7 +2975,6 @@
                             },
                             "required": [
                               "kind",
-                              "venue",
                               "symbol"
                             ]
                           },
@@ -3063,7 +3043,7 @@
                               },
                               "route": {
                                 "default": "auto",
-                                "description": "Execution route; auto lets the router pick (Jupiter, or the launchpad curve before migration)",
+                                "description": "Legacy field from older strategies",
                                 "type": "string",
                                 "enum": [
                                   "auto",
@@ -3135,97 +3115,6 @@
                             "properties": {
                               "kind": {
                                 "type": "string",
-                                "const": "option"
-                              },
-                              "venue": {
-                                "type": "string",
-                                "enum": [
-                                  "hyperliquid",
-                                  "derive",
-                                  "deribit"
-                                ]
-                              },
-                              "underlying": {
-                                "type": "string",
-                                "minLength": 1
-                              },
-                              "expiry": {
-                                "type": "string",
-                                "format": "date",
-                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                "description": "YYYY-MM-DD"
-                              },
-                              "strike": {
-                                "type": "number",
-                                "exclusiveMinimum": 0
-                              },
-                              "right": {
-                                "type": "string",
-                                "enum": [
-                                  "call",
-                                  "put"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "kind",
-                              "venue",
-                              "underlying",
-                              "expiry",
-                              "strike",
-                              "right"
-                            ]
-                          },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "kind": {
-                                "type": "string",
-                                "const": "lp"
-                              },
-                              "venue": {
-                                "type": "string",
-                                "const": "meteora"
-                              },
-                              "pool": {
-                                "type": "string",
-                                "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
-                                "description": "The DLMM pool (pair) address, copied exactly from the search"
-                              },
-                              "symbol": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Pair name for display, e.g. SOL-USDC"
-                              },
-                              "baseMint": {
-                                "type": "string",
-                                "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                              },
-                              "quoteMint": {
-                                "type": "string",
-                                "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                              },
-                              "quoteSymbol": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "e.g. USDC or SOL"
-                              }
-                            },
-                            "required": [
-                              "kind",
-                              "venue",
-                              "pool",
-                              "symbol",
-                              "baseMint",
-                              "quoteMint",
-                              "quoteSymbol"
-                            ]
-                          },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "kind": {
-                                "type": "string",
                                 "const": "synth"
                               },
                               "venue": {
@@ -3256,69 +3145,6 @@
                               "kind",
                               "venue",
                               "symbol"
-                            ]
-                          },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "kind": {
-                                "type": "string",
-                                "const": "lend"
-                              },
-                              "venue": {
-                                "type": "string",
-                                "enum": [
-                                  "kamino",
-                                  "jupiter"
-                                ]
-                              },
-                              "market": {
-                                "type": "string",
-                                "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                              },
-                              "reserve": {
-                                "type": "string",
-                                "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                              },
-                              "mint": {
-                                "type": "string",
-                                "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                              },
-                              "symbol": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 20
-                              },
-                              "decimals": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 18
-                              },
-                              "marketName": {
-                                "type": "string",
-                                "maxLength": 60
-                              },
-                              "assetClass": {
-                                "default": "crypto",
-                                "type": "string",
-                                "enum": [
-                                  "crypto",
-                                  "equity",
-                                  "commodity",
-                                  "fx",
-                                  "index",
-                                  "other"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "kind",
-                              "venue",
-                              "market",
-                              "reserve",
-                              "mint",
-                              "symbol",
-                              "decimals"
                             ]
                           }
                         ]
@@ -3460,11 +3286,242 @@
                       "account": {
                         "type": "string",
                         "pattern": "^@?[A-Za-z0-9_]{1,15}$"
+                      },
+                      "mode": {
+                        "default": "calls",
+                        "description": "calls: buy the Solana tokens they call. views (\"back @x\"): read every post for a bullish or bearish view on a coin, stock, index or commodity and go long or short that market on Hyperliquid",
+                        "type": "string",
+                        "enum": [
+                          "calls",
+                          "views"
+                        ]
                       }
                     },
                     "required": [
                       "venue",
                       "account"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "venue": {
+                        "type": "string",
+                        "const": "pumpfun"
+                      },
+                      "caller": {
+                        "description": "A pump.fun caller: their pump.fun username (\"slingoor\") or wallet address. Every callout they post in the pump.fun app is bought",
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 60
+                      }
+                    },
+                    "required": [
+                      "venue",
+                      "caller"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "venue": {
+                        "type": "string",
+                        "const": "toptraders"
+                      },
+                      "list": {
+                        "default": "kols",
+                        "description": "kols: the labelled KOLs; traders: every wallet (bots left out)",
+                        "type": "string",
+                        "enum": [
+                          "kols",
+                          "traders"
+                        ]
+                      },
+                      "days": {
+                        "default": 7,
+                        "description": "Ranked by realized profit over the last 1, 7 or 30 days",
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "const": 1
+                          },
+                          {
+                            "type": "number",
+                            "const": 7
+                          },
+                          {
+                            "type": "number",
+                            "const": 30
+                          }
+                        ]
+                      },
+                      "count": {
+                        "default": 5,
+                        "description": "How many of the top wallets to copy",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10
+                      },
+                      "maxTradesPerDay": {
+                        "description": "Leave out wallets trading more than this a day (bots); no limit unless the user sets one",
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "venue"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "venue": {
+                        "type": "string",
+                        "const": "screener"
+                      },
+                      "filters": {
+                        "type": "object",
+                        "properties": {
+                          "launchpad": {
+                            "description": "Where it launched: \"pumpfun\", \"boop\", \"bonk\", \"moonshot\", \"believe\", \"bags\"…",
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 40
+                          },
+                          "minCurvePct": {
+                            "description": "Bonding-curve progress, percent (tokens still on the curve)",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "maxCurvePct": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "graduated": {
+                            "description": "true: only tokens that have graduated to a DEX pool",
+                            "type": "boolean"
+                          },
+                          "minMarketCapUsd": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "maxMarketCapUsd": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "minLiquidityUsd": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "maxLiquidityUsd": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "minHolders": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "maxTop10Pct": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "maxDevPct": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "maxInsidersPct": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "maxSnipersPct": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "maxBundlersPct": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "maxRiskScore": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 10
+                          },
+                          "minVolume5mUsd": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "minVolume1hUsd": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "minBuys": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "minAgeMinutes": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "maxAgeMinutes": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "lpBurned": {
+                            "type": "boolean"
+                          },
+                          "hasSocials": {
+                            "type": "boolean"
+                          },
+                          "sortBy": {
+                            "default": "newest",
+                            "description": "Which matches go first when more match than can be bought",
+                            "type": "string",
+                            "enum": [
+                              "newest",
+                              "volume_5m",
+                              "holders",
+                              "market_cap",
+                              "curve"
+                            ]
+                          }
+                        },
+                        "description": "Every Solana token matching these is bought once"
+                      }
+                    },
+                    "required": [
+                      "venue",
+                      "filters"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "venue": {
+                        "type": "string",
+                        "const": "listings"
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "hyperliquid",
+                          "pumpfun"
+                        ],
+                        "description": "hyperliquid: every new perp Hyperliquid lists (long, or short with inverse). pumpfun: every pump.fun token that graduates to PumpSwap (bought as a Solana token)"
+                      }
+                    },
+                    "required": [
+                      "venue",
+                      "source"
                     ]
                   }
                 ]
@@ -3522,9 +3579,27 @@
                       "unit",
                       "value"
                     ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "unit": {
+                        "type": "string",
+                        "const": "supply_pct"
+                      },
+                      "value": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 10
+                      }
+                    },
+                    "required": [
+                      "unit",
+                      "value"
+                    ]
                   }
                 ],
-                "description": "Per copied trade: SOL (native) or USD for Solana and X calls, USD for Hyperliquid"
+                "description": "Per copied trade: SOL (native) or USD for Solana and X calls, USD for Hyperliquid. On perps it's the margin, and the position is size × leverage"
               },
               "leverage": {
                 "description": "Hyperliquid: fixed leverage; omit to use the leader's (capped by risk.maxLeverage)",
@@ -3542,8 +3617,7 @@
                 }
               },
               "minLiquidityUsd": {
-                "default": 100000,
-                "description": "Solana: skip tokens with less liquidity than this",
+                "description": "Solana tokens: skip ones with less liquidity than this (no limit unless the user sets one)",
                 "type": "number",
                 "minimum": 0
               },
@@ -3571,6 +3645,157 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 50
+              },
+              "filters": {
+                "description": "Solana tokens only: buy only those that pass every one of these, checked when the token comes up",
+                "type": "object",
+                "properties": {
+                  "minMarketCapUsd": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "maxMarketCapUsd": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "minHolders": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "maxTop10HoldersPct": {
+                    "description": "Most the 10 largest holders may own together, percent",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "minAgeMinutes": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "maxAgeMinutes": {
+                    "description": "Youngest tokens only, e.g. 60 = created in the last hour",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "minOrganicScore": {
+                    "description": "Jupiter's organic score: how much of the trading is real people (0–100); 50+ filters out most bot-driven tokens",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "maxDevPct": {
+                    "description": "Most of the supply the dev may still hold, percent",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "maxSnipersPct": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "maxInsidersPct": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "maxBundlersPct": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "maxRiskScore": {
+                    "description": "Solana Tracker's risk score, 0 (clean) to 10",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "minLpBurnPct": {
+                    "description": "Share of the liquidity burned, e.g. 100",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "requireMintRevoked": {
+                    "description": "Only tokens whose mint authority is revoked (no one can print more)",
+                    "type": "boolean"
+                  },
+                  "requireFreezeRevoked": {
+                    "description": "Only tokens whose freeze authority is revoked (no one can freeze your tokens)",
+                    "type": "boolean"
+                  },
+                  "notRugged": {
+                    "description": "Skip tokens flagged as rugged",
+                    "type": "boolean"
+                  },
+                  "categories": {
+                    "description": "Only tokens of these kinds, e.g. the tech kinds for \"only tech projects\"",
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "meme",
+                        "ai",
+                        "defi",
+                        "infrastructure",
+                        "depin",
+                        "gaming",
+                        "rwa",
+                        "social",
+                        "other"
+                      ]
+                    }
+                  },
+                  "excludeCategories": {
+                    "description": "Never tokens of these kinds, e.g. [\"meme\"]",
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "meme",
+                        "ai",
+                        "defi",
+                        "infrastructure",
+                        "depin",
+                        "gaming",
+                        "rwa",
+                        "social",
+                        "other"
+                      ]
+                    }
+                  }
+                }
+              },
+              "entry": {
+                "default": "now",
+                "description": "now: buy as soon as the leader's trade or call comes up. leader_entry: wait until the price is back at the leader's entry or under it (pump.fun callouts: the market cap when they called it; wallets and X calls: the price when their buy or post was seen), then buy",
+                "type": "string",
+                "enum": [
+                  "now",
+                  "leader_entry"
+                ]
+              },
+              "entryWaitMinutes": {
+                "default": 1440,
+                "description": "leader_entry: how long to wait for the price to come back before giving up (default a day)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10080
+              },
+              "confirm": {
+                "default": false,
+                "description": "Ask the owner before each buy (run page or Telegram): it goes ahead only on their yes",
+                "type": "boolean"
+              },
+              "confirmMinutes": {
+                "default": 5,
+                "description": "How long a buy waits for the owner's answer before it's skipped",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60
               },
               "order": {
                 "default": {},
@@ -3657,6 +3882,18 @@
                         "required": [
                           "prob"
                         ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mcap": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "mcap"
+                        ]
                       }
                     ]
                   },
@@ -3712,6 +3949,18 @@
                         "required": [
                           "prob"
                         ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mcap": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "mcap"
+                        ]
                       }
                     ]
                   },
@@ -3723,6 +3972,260 @@
                   "timeExitHours": {
                     "type": "number",
                     "exclusiveMinimum": 0
+                  },
+                  "closeBeforeEndMinutes": {
+                    "description": "Prediction markets: sell this many minutes before the market stops trading, instead of holding to the result",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 43200
+                  },
+                  "takeProfits": {
+                    "description": "Take-profit ladder, lowest first: sell part of the position at each level (\"half at 2x, the rest at 5x\"); the last rung may sell what's left",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "pct": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 1000
+                                }
+                              },
+                              "required": [
+                                "pct"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "positionPct": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 1000
+                                }
+                              },
+                              "required": [
+                                "positionPct"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "price": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                }
+                              },
+                              "required": [
+                                "price"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "prob": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "exclusiveMaximum": 1
+                                }
+                              },
+                              "required": [
+                                "prob"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "mcap": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                }
+                              },
+                              "required": [
+                                "mcap"
+                              ]
+                            }
+                          ]
+                        },
+                        "sell": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1,
+                          "description": "Share of the position as opened (0–1): 0.5 = half of what was bought"
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "sell"
+                      ]
+                    }
+                  },
+                  "breakevenAfterTp": {
+                    "description": "After the first rung of takeProfits sells, the stop moves to the entry price",
+                    "type": "boolean"
+                  },
+                  "sellIf": {
+                    "description": "Solana tokens: sell everything when the token's health turns, checked while the position is open",
+                    "type": "object",
+                    "properties": {
+                      "liquidityBelowUsd": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "liquidityDropPct": {
+                        "description": "Liquidity fell this % since the buy",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "top10AbovePct": {
+                        "description": "The 10 largest holders own more than this % together",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "holdersBelow": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "holdersDropPct": {
+                        "description": "Holders fell this % since the buy",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "organicBelow": {
+                        "description": "Jupiter's organic score (0–100) fell under this",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "riskAbove": {
+                        "description": "Solana Tracker's risk score rose over this",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "devSellsPct": {
+                        "description": "The dev sold this % of what they held at the buy",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "insidersSellPct": {
+                        "description": "Insiders sold this % of what they held at the buy",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "rugged": {
+                        "description": "Sell if it's flagged as rugged",
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "buyMore": {
+                    "description": "Scale in on dips (DCA): add to the position at each level, nearest first; the entry becomes the average",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "pct": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 1000
+                                }
+                              },
+                              "required": [
+                                "pct"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "positionPct": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 1000
+                                }
+                              },
+                              "required": [
+                                "positionPct"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "price": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                }
+                              },
+                              "required": [
+                                "price"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "prob": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "exclusiveMaximum": 1
+                                }
+                              },
+                              "required": [
+                                "prob"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "mcap": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                }
+                              },
+                              "required": [
+                                "mcap"
+                              ]
+                            }
+                          ],
+                          "description": "How far against the position before adding: { pct } / { positionPct } down from the first buy, or a { price } / { mcap } to buy at"
+                        },
+                        "add": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 10,
+                          "description": "How much to add, as a multiple of the first buy: 1 = the same amount again"
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "add"
+                      ]
+                    }
+                  },
+                  "trailingFromPct": {
+                    "description": "The trailing stop only starts once the price is this % above entry (below, for shorts)",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 10000
                   }
                 }
               }
@@ -3732,332 +4235,6 @@
               "type",
               "leader",
               "size"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[a-z][a-z0-9_]{0,39}$"
-              },
-              "label": {
-                "type": "string",
-                "maxLength": 60
-              },
-              "on": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "pattern": "^[a-z][a-z0-9_]{0,39}$"
-                },
-                "description": "Trigger ids; the action runs when any of them fires"
-              },
-              "type": {
-                "type": "string",
-                "const": "liquidity"
-              },
-              "pool": {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "const": "lp"
-                  },
-                  "venue": {
-                    "type": "string",
-                    "const": "meteora"
-                  },
-                  "pool": {
-                    "type": "string",
-                    "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
-                    "description": "The DLMM pool (pair) address, copied exactly from the search"
-                  },
-                  "symbol": {
-                    "type": "string",
-                    "minLength": 1,
-                    "description": "Pair name for display, e.g. SOL-USDC"
-                  },
-                  "baseMint": {
-                    "type": "string",
-                    "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                  },
-                  "quoteMint": {
-                    "type": "string",
-                    "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
-                  },
-                  "quoteSymbol": {
-                    "type": "string",
-                    "minLength": 1,
-                    "description": "e.g. USDC or SOL"
-                  }
-                },
-                "required": [
-                  "kind",
-                  "venue",
-                  "pool",
-                  "symbol",
-                  "baseMint",
-                  "quoteMint",
-                  "quoteSymbol"
-                ]
-              },
-              "size": {
-                "oneOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "unit": {
-                        "type": "string",
-                        "const": "pct_equity"
-                      },
-                      "value": {
-                        "type": "number",
-                        "exclusiveMinimum": 0,
-                        "maximum": 100
-                      }
-                    },
-                    "required": [
-                      "unit",
-                      "value"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "unit": {
-                        "type": "string",
-                        "const": "usd"
-                      },
-                      "value": {
-                        "type": "number",
-                        "exclusiveMinimum": 0
-                      }
-                    },
-                    "required": [
-                      "unit",
-                      "value"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "unit": {
-                        "type": "string",
-                        "const": "native"
-                      },
-                      "value": {
-                        "type": "number",
-                        "exclusiveMinimum": 0
-                      }
-                    },
-                    "required": [
-                      "unit",
-                      "value"
-                    ]
-                  }
-                ],
-                "description": "usd or pct_equity: what goes into the pool"
-              },
-              "range": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "lowerPct": {
-                        "type": "number",
-                        "minimum": -1000,
-                        "maximum": 99
-                      },
-                      "upperPct": {
-                        "type": "number",
-                        "minimum": -99,
-                        "maximum": 1000
-                      }
-                    },
-                    "required": [
-                      "lowerPct",
-                      "upperPct"
-                    ],
-                    "description": "Percent below (lowerPct) and above (upperPct) the pool price at the moment it opens; upperPct ≤ 0 = one-sided below the price, lowerPct ≤ 0 = one-sided above"
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "lower": {
-                        "type": "number",
-                        "exclusiveMinimum": 0
-                      },
-                      "upper": {
-                        "type": "number",
-                        "exclusiveMinimum": 0
-                      }
-                    },
-                    "required": [
-                      "lower",
-                      "upper"
-                    ],
-                    "description": "Fixed prices, in the pool's quote token"
-                  }
-                ]
-              },
-              "shape": {
-                "default": "spot",
-                "description": "How liquidity spreads over the range: spot = evenly; bid_ask = little near the price, more toward the edges (buys more the further the price falls into it, sells more the further it rises)",
-                "type": "string",
-                "enum": [
-                  "spot",
-                  "bid_ask"
-                ]
-              },
-              "exits": {
-                "default": {},
-                "type": "object",
-                "properties": {
-                  "takeProfit": {
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "pct": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "maximum": 1000
-                          }
-                        },
-                        "required": [
-                          "pct"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "positionPct": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "maximum": 1000
-                          }
-                        },
-                        "required": [
-                          "positionPct"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "price": {
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          }
-                        },
-                        "required": [
-                          "price"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "prob": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "exclusiveMaximum": 1
-                          }
-                        },
-                        "required": [
-                          "prob"
-                        ]
-                      }
-                    ]
-                  },
-                  "stopLoss": {
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "pct": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "maximum": 1000
-                          }
-                        },
-                        "required": [
-                          "pct"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "positionPct": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "maximum": 1000
-                          }
-                        },
-                        "required": [
-                          "positionPct"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "price": {
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          }
-                        },
-                        "required": [
-                          "price"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "prob": {
-                            "type": "number",
-                            "exclusiveMinimum": 0,
-                            "exclusiveMaximum": 1
-                          }
-                        },
-                        "required": [
-                          "prob"
-                        ]
-                      }
-                    ]
-                  },
-                  "trailingStopPct": {
-                    "type": "number",
-                    "exclusiveMinimum": 0,
-                    "maximum": 100
-                  },
-                  "timeExitHours": {
-                    "type": "number",
-                    "exclusiveMinimum": 0
-                  }
-                }
-              },
-              "outOfRangeMinutes": {
-                "description": "Close once the price has been outside the range this long",
-                "type": "number",
-                "exclusiveMinimum": 0,
-                "maximum": 100000
-              },
-              "reentry": {
-                "default": "never",
-                "type": "string",
-                "enum": [
-                  "never",
-                  "after_close"
-                ]
-              }
-            },
-            "required": [
-              "id",
-              "on",
-              "type",
-              "pool",
-              "size",
-              "range"
             ]
           }
         ]
@@ -4069,13 +4246,14 @@
       "properties": {
         "maxPositionPct": {
           "default": 10,
-          "description": "Max size of one position, % of allocated equity",
+          "description": "Max margin in one position, % of the budget. Leverage doesn't count: the whole budget at 20× is 100%, not 2,000% (maxLeverage limits leverage)",
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 100
         },
         "maxTotalExposurePct": {
-          "default": 50,
+          "default": 100,
+          "description": "Max margin in all open positions together, % of the budget. Leverage doesn't count: five positions of 20% of the budget at 50× are 100%",
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 100000
@@ -4118,42 +4296,85 @@
               "type": "boolean"
             },
             "minLiquidityUsd": {
-              "default": 50000,
               "type": "number",
               "minimum": 0
             },
             "maxTop10HoldersPct": {
-              "default": 35,
               "type": "number",
               "minimum": 0,
               "maximum": 100
             },
             "requireMintAuthorityRevoked": {
-              "default": true,
               "type": "boolean"
             },
             "requireFreezeAuthorityRevoked": {
-              "default": true,
               "type": "boolean"
             },
             "maxPriceImpactBps": {
-              "default": 300,
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 9007199254740991
             },
             "minAgeMinutes": {
-              "default": 0,
               "type": "number",
               "minimum": 0
             },
             "blockIfDevSoldPctAbove": {
-              "default": 50,
               "type": "number",
               "minimum": 0,
               "maximum": 100
             }
           }
+        },
+        "maxOpensPerDay": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1000
+        },
+        "dailyProfitTargetUsd": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tradingHours": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+              "description": "HH:MM"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+              "description": "HH:MM; earlier than from = past midnight"
+            },
+            "tz": {
+              "default": "UTC",
+              "description": "IANA time zone, e.g. Europe/Stockholm",
+              "type": "string"
+            },
+            "days": {
+              "minItems": 1,
+              "maxItems": 7,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri",
+                  "sat",
+                  "sun"
+                ]
+              }
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ]
         }
       }
     },

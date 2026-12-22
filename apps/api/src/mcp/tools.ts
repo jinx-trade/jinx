@@ -70,7 +70,7 @@ export const TOOLS: Tool<McpCtx>[] = [
         d.rationale ? `\n${d.rationale}` : "",
         rules.length ? `\nRules:\n${rules.map((r) => `- ${r}`).join("\n")}` : "",
         d.warnings.length ? `\nWarnings:\n${d.warnings.map((w) => `- ${w}`).join("\n")}` : "",
-        d.ai ? "" : "\n(Drafted from a template: Jinx’s AI was unavailable, so read the rules carefully.)",
+        d.ai ? "" : "\n(Drafted without AI, so read the rules carefully.)",
         `\nOpen it in Jinx to read it and start it (practice, alerts or real money): ${link}`,
         "Nothing has been started.",
       ].join("\n");

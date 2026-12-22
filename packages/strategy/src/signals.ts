@@ -108,7 +108,7 @@ export const SIGNAL_KINDS = {
     },
   },
   odds: {
-    description: "Prediction market probability for one outcome (0–1).",
+    description: "Prediction market probability for one outcome (0–1), and its change over 24 hours in percentage points (10 = up from 30% to 40%; Polymarket only, unknown for Jupiter markets).",
     params: z.object({ instrument: OutcomeInstrument }),
     fields: {
       prob: "number",

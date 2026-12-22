@@ -17,12 +17,12 @@ export function ideasFor(r: MarketListing): string[] {
     const q = `${side} on “${(r.instrument.kind === "outcome" && r.instrument.question) || r.name || r.label}”`;
     return [
       `Buy ${q} under 40¢, sell at 55¢`,
-      `Buy ${q} if the odds jump 10 points in a day`,
-      `Sell ${q} if the price jumps 15¢ in an hour`,
+      `Buy ${q} with $50 now, stop at 30%`,
+      `Alert me if the odds for ${`“${(r.instrument.kind === "outcome" && r.instrument.question) || r.name || r.label}”`} pass 60%`,
     ];
   }
   return [
-    `${name} breakout: long 2× on a 3% move up with a trailing stop`,
+    `Long ${name} 2× if it rises 3% in a day, 5% trailing stop`,
     `Short ${name} when funding stays above 0.02% an hour for 8 hours`,
     `Long ${name} if it drops 6% in a day, take profit at +8%`,
   ];

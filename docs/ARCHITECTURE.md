@@ -10,7 +10,7 @@ Jinx turns a market thesis into a strategy graph and runs it, non-custodially, o
                                 │ HTTP + SSE                    │ renders @jinx/strategy graphs
 ┌─────────────────────────────── apps/api (Hono) ───────────────────────────────────┐
 │ /ai/generate   thesis → strategy (Claude + search_markets/submit_strategy tools,  │
-│                deterministic template fallback)                                    │
+│                without a key: a strict sentence reader)                            │
 │ /markets       catalog per product      /strategies  library: save, fork, validate │
 │ /deployments   runs, controls           /events/stream  live engine events (SSE)   │
 └──────────┬───────────────────────────────┬───────────────────────────┬────────────┘

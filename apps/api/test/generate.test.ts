@@ -145,8 +145,10 @@ describe("refine by rules (offline)", async () => {
   });
 });
 
+const solPerp = { product: "perps", instrument: { kind: "perp", venue: "phoenix", symbol: "SOL", assetClass: "crypto" }, instrumentKey: "phx:perp:SOL", label: "SOL", name: "Solana", price: 60, venue: "phoenix" };
+
 describe("generateStrategy when Claude is unreachable", () => {
-  it("says so plainly instead of drafting a template, and reports the outage once until Claude answers again", async () => {
+  it("says so when it can't read the idea alone, and reports the outage once until Claude answers again", async () => {
     const { default: Sdk } = await import("@anthropic-ai/sdk");
     const { AiUnavailableError, aiStatus, onAiOutage } = await import("../src/ai/generate.ts");
     const events: { down: boolean; reason: string }[] = [];
@@ -159,8 +161,13 @@ describe("generateStrategy when Claude is unreachable", () => {
       const err = await generateStrategy("buy $BONK on a dip", { catalog, client: broke }).catch((e) => e);
       expect(err).toBeInstanceOf(AiUnavailableError);
       expect(err).toBeInstanceOf(GenerationError);
-      expect((err as Error).message).toMatch(/can't draft right now\. Nothing was created/);
+      expect((err as Error).message).toMatch(/can't draft right now, so only plain sentences work\..*Nothing was created/);
     }
+    // A plainly written idea still gets its draft, marked as made without AI.
+    const plain = await generateStrategy("Long SOL 3x with $100 if it drops 4% in a day. 10% stop.", { catalog: { list: async () => [{ ...solPerp }] } as never, client: broke });
+    expect(plain).toMatchObject({ source: "template", strategy: { name: "Long SOL 3×" } });
+    // An edit or a picture needs the AI.
+    await expect(generateStrategy("", { catalog, client: broke }, { base: plain.strategy, instruction: "tighter stop" })).rejects.toThrow(/can't draft right now\. Nothing/);
     expect(aiStatus()).toMatchObject({ ok: false, reason: "out of Anthropic credits" });
     expect(events).toEqual([{ down: true, reason: "out of Anthropic credits" }]);
 

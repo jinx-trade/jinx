@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parsePolymarket, polymarketListings, polymarketOutcome } from "../src/polymarket.ts";
+import { marketProviders } from "../src/signals/market.ts";
 import { newsFields, parseFeed, relevance, tone } from "../src/signals/news.ts";
 import { weatherFields } from "../src/signals/external.ts";
 
@@ -9,6 +10,13 @@ describe("Polymarket", () => {
   it("reads outcomes, prices and the 24h change for both sides", () => {
     expect(polymarketOutcome(m, "YES")).toEqual({ name: "Yes", price: 0.62, change24h: 0.04 });
     expect(polymarketOutcome(m, "no")).toEqual({ name: "No", price: 0.38, change24h: -0.04 });
+  });
+
+  it("gives the odds signal its 24h change in points, the unit rules are written in", async () => {
+    const odds = marketProviders({ ctx: { pm: { market: async () => m } } } as never).find((p) => p.kinds.includes("odds"))!;
+    const at = (outcome: string) => odds.fetch({ id: "o", kind: "odds", params: { instrument: { kind: "outcome", venue: "polymarket", market: "616902", outcome } } } as never, 0);
+    expect((await at("YES"))!.fields).toMatchObject({ prob: 0.62, change_24h_pp: 4 });
+    expect((await at("NO"))!.fields).toMatchObject({ change_24h_pp: -4 });
   });
 
   it("lists open outcomes as watch-only, skipping settled-looking ones", () => {

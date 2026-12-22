@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { generateKeyPair, SignJWT, type CryptoKey } from "jose";
-import type { Catalog } from "@jinx/venues";
+import type { Catalog, MarketListing } from "@jinx/venues";
 import type { DeploymentRecord, Engine } from "@jinx/engine";
 import { createApp } from "../src/app.ts";
 import { createAuthenticator } from "../src/lib/auth.ts";
@@ -23,7 +23,8 @@ const token = (sub: string, over: { aud?: string; iss?: string; exp?: string } =
     .setExpirationTime(over.exp ?? "1h")
     .sign(keys.privateKey);
 
-const catalog: Catalog = { list: async () => [] };
+const BTC = { product: "perps", instrument: { kind: "perp", venue: "phoenix", symbol: "BTC", assetClass: "crypto" }, instrumentKey: "phx:perp:BTC", label: "BTC", name: "Bitcoin", price: 45_000, venue: "phoenix" } as MarketListing;
+const catalog: Catalog = { list: async (product) => (product === "perps" ? [BTC] : []) };
 
 function fakeEngine(): Engine {
   const recs: DeploymentRecord[] = [];
@@ -51,7 +52,7 @@ function fakeEngine(): Engine {
   };
 }
 
-function setup(opts: { aiDailyLimit?: number; anonAiDailyLimit?: number; practiceBudgetUsd?: number; internalKey?: string; guests?: boolean } = {}) {
+function setup(opts: { aiDailyLimit?: number; anonAiDailyLimit?: number; anonAiDailyTotal?: number; practiceBudgetUsd?: number; internalKey?: string; guests?: boolean } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "jinx-auth-"));
   const accounts = new Accounts(join(dir, "accounts.db"));
   const app = createApp({
@@ -169,8 +170,8 @@ describe("Privy auth", () => {
     delete process.env.ANTHROPIC_API_KEY; // template mode, no network
     const { call } = setup({ aiDailyLimit: 2 });
     const alice = await token("did:privy:alice");
-    for (let i = 0; i < 2; i++) expect((await call("POST", "/ai/generate", { thesis: "hello world thesis" }, alice)).status).toBe(200);
-    const third = await call("POST", "/ai/generate", { thesis: "hello world thesis" }, alice);
+    for (let i = 0; i < 2; i++) expect((await call("POST", "/ai/generate", { thesis: "long btc 2x if it drops 5% in a day" }, alice)).status).toBe(200);
+    const third = await call("POST", "/ai/generate", { thesis: "long btc 2x if it drops 5% in a day" }, alice);
     expect(third.status).toBe(429);
     expect(((await third.json()) as { error: string }).error).toMatch(/daily AI limit/);
     const me = (await (await call("GET", "/me", undefined, alice)).json()) as { ai: { usedToday: number; dailyLimit: number } };
@@ -245,6 +246,19 @@ describe("guest mode (a public demo without sign-in)", () => {
     expect(await list(ben)).toBe(0);
     expect((await call("POST", `/deployments/${id}/pause`, {}, ben)).status).toBe(403);
     expect((await call("POST", `/deployments/${id}/pause`, {}, ann)).status).toBe(200);
+  });
+
+  it("doesn't count a draft that was refused, only one that was made", async () => {
+    const prev = process.env.ANTHROPIC_API_KEY;
+    delete process.env.ANTHROPIC_API_KEY;
+    const { app } = setup({ guests: true, anonAiDailyLimit: 1, anonAiDailyTotal: 1 });
+    const draft = (thesis: string, path = "/ai/generate") =>
+      app.request(path, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${ann}`, "x-forwarded-for": "4.4.4.4" }, body: JSON.stringify({ thesis }) });
+    expect((await draft("to the moon")).status).toBe(422);
+    expect(await (await draft("to the moon", "/ai/generate/stream")).text()).toMatch(/event: error/);
+    expect((await draft("long btc 2x if it drops 5% in a day")).status).toBe(200);
+    expect((await draft("to the moon")).status).toBe(429);
+    if (prev) process.env.ANTHROPIC_API_KEY = prev;
   });
 
   it("counts guests' drafts per address, so a new guest id is not a new allowance", async () => {

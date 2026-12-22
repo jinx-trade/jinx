@@ -36,7 +36,7 @@ every AI draft; anything else can still run as alerts only. Polymarket odds stay
 | `packages/venues` | Market data, catalog and signal providers. Catalog products: `perps` (Phoenix) and `predictions` (every Jupiter market, no topic filter, tradable first; Polymarket odds after). Signals: prices, indicators, funding, liquidations, odds, macro, calendar, weather, sports, live games, sky, space weather, unlocks, news, X |
 | `packages/engine` | Runtime: tick loop, paper executor (Phoenix fees, slippage), TP/SL/trailing/time exits, ladders, funding, settlement of resolved outcomes, SQLite persistence, replay |
 | `packages/execution` | Live execution: Phoenix perps and Jupiter prediction markets, each transaction inspected before the user's wallet signs |
-| `apps/api` | HTTP API: markets, library, thesis → strategy and plain-language edits (Claude with market search, offline template fallback), backtests, runs, Privy sign-in, leaderboard, autopilots, SSE, Telegram alerts, MCP connector |
+| `apps/api` | HTTP API: markets, library, thesis → strategy and plain-language edits (Claude with market search, without a key a strict sentence reader that refuses what it can't read in full), backtests, runs, Privy sign-in, leaderboard, autopilots, SSE, Telegram alerts, MCP connector |
 | `apps/web` | Landing page and app: builder with plain-English rules, runs, strategies, markets (Perps and Predictions), leaderboard, wallets, settings |
 
 ## Live trading on Solana

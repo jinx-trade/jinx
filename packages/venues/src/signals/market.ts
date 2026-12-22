@@ -190,7 +190,8 @@ export function marketProviders(md: VenueMarketData, onError?: OnError): SignalP
         if (i.venue === "polymarket") {
           const m = await md.ctx.pm.market(i.market);
           const o = polymarketOutcome(m, i.outcome);
-          return o ? { prob: o.price, change_24h_pp: o.change24h, volume_24h_usd: m.volume24hUsd } : null;
+          // Polymarket reports the change as a fraction (0.04); the field is in points (4).
+          return o ? { prob: o.price, change_24h_pp: o.change24h == null ? null : +(o.change24h * 100).toFixed(4), volume_24h_usd: m.volume24hUsd } : null;
         }
         const outcome = normalizeYesNo(i.outcome);
         if (!outcome) return null;

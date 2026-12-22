@@ -37,13 +37,14 @@ In the rationale, list the levels you read and where each came from (e.g. "Read 
 export class GenerationError extends Error {}
 
 /**
- * Claude can't be reached (out of credits, key rejected, outage). The person is told plainly and
- * nothing is drafted: a keyword template passed off as their strategy is worse than no strategy.
+ * Claude can't be reached (out of credits, key rejected, outage) and the idea couldn't be read
+ * without it. The person is told plainly and nothing is drafted.
  */
 export class AiUnavailableError extends GenerationError {
   readonly reason: string;
-  constructor(reason: string) {
-    super("Jinx's AI can't draft right now. Nothing was created. Try again in a few minutes.");
+  /** `unread`: what the sentence reader said when it couldn't draft the idea either. */
+  constructor(reason: string, unread?: string) {
+    super(unread ? `Jinx's AI can't draft right now, so only plain sentences work. ${unread}` : "Jinx's AI can't draft right now. Nothing was created. Try again in a few minutes.");
     this.reason = reason;
   }
 }
@@ -98,7 +99,7 @@ const tools: Anthropic.Beta.BetaTool[] = [
   },
 ];
 
-function hasCredentials(): boolean {
+export function hasCredentials(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.ANTHROPIC_PROFILE);
 }
 
@@ -120,8 +121,8 @@ async function runSearch(catalog: Catalog, input: { product?: string; query?: st
 /**
  * Thesis → validated strategy. Uses Claude with two tools (market search and
  * a validating submit) so instruments are real and the output always passes
- * the schema. Falls back to a deterministic template when no credentials are
- * configured or the API is unavailable.
+ * the schema. Without credentials a strict sentence reader (template.ts) drafts what it can
+ * read in full and refuses the rest; it also steps in when the API is unavailable.
  */
 export async function generateStrategy(
   thesis: string,
@@ -135,7 +136,7 @@ export async function generateStrategy(
       return refineByRules(edit.base, edit.instruction);
     }
     if (deps.images?.length) throw new AiUnavailableError("no Anthropic credentials (a picture needs the AI to read it)");
-    progress({ type: "fallback", message: "No Anthropic credentials configured: using the built-in template generator." });
+    progress({ type: "fallback", message: "Reading it without AI" });
     return templateStrategy(thesis, deps.catalog);
   }
   const images = edit ? [] : (deps.images ?? []);
@@ -234,14 +235,18 @@ export async function generateStrategy(
     throw new GenerationError("Could not produce a valid strategy within the turn limit.");
   } catch (e) {
     if (e instanceof GenerationError) throw e;
-    // Any Claude-side problem (credentials, billing, rate limits, outages): tell the person plainly and
-    // the operator once. Never a template in its place: it reads like their strategy and isn't.
+    // Any Claude-side problem (credentials, billing, rate limits, outages): tell the operator once. A new
+    // idea in words still goes to the sentence reader, which drafts only what it reads in full and says so.
     if (e instanceof Anthropic.APIError || e instanceof Anthropic.APIConnectionError) {
       const status = (e as { status?: number }).status;
       const reason = /credit balance/i.test(e.message) ? "out of Anthropic credits" : status === 401 || status === 403 ? "Anthropic key rejected" : status === 429 ? "rate limited" : `API error ${status ?? "connection"}`;
       console.error(`[ai] Claude unavailable (${reason}): ${e.message.slice(0, 300)}`);
       markDown(reason);
-      throw new AiUnavailableError(reason);
+      if (edit || images.length) throw new AiUnavailableError(reason);
+      progress({ type: "fallback", message: "Reading it without AI" });
+      return await templateStrategy(thesis, deps.catalog).catch((x) => {
+        throw x instanceof GenerationError ? new AiUnavailableError(reason, x.message) : x;
+      });
     }
     throw e;
   }

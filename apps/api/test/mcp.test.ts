@@ -11,7 +11,7 @@ const rpc = (id: number | undefined, method: string, params?: unknown) => ({ jso
 
 describe("MCP endpoint", () => {
   const t = setup();
-  const catalog = { async list(product: string, o: { search?: string }) { return product === "perps" && /sol/i.test(o.search ?? "") ? [{ label: "SOL-PERP", name: "Solana", instrument: { kind: "perp", venue: "phoenix", symbol: "SOL" }, price: 103.2, change24hPct: -1.1, volume24hUsd: 9e8 }] : []; } };
+  const catalog = { async list(product: string, o: { search?: string }) { return product === "perps" && (!o.search || /sol/i.test(o.search)) ? [{ label: "SOL", name: "Solana", instrument: { kind: "perp", venue: "phoenix", symbol: "SOL" }, price: 103.2, change24hPct: -1.1, volume24hUsd: 9e8 }] : []; } };
   const app = createApp({ catalog: catalog as never, marketData: t.market, engine: t.engine, library: new StrategyLibrary(join(mkdtempSync(join(tmpdir(), "jinx-mcp-")), "lib.db")), signalModes: {} });
   const post = async (body: unknown, headers: Record<string, string> = {}) => {
     const r = await app.request("/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers }, body: JSON.stringify(body) });
@@ -37,7 +37,7 @@ describe("MCP endpoint", () => {
 
   it("searches markets", async () => {
     const r = (await post(rpc(4, "tools/call", { name: "search_markets", arguments: { query: "SOL" } }))).json.result;
-    expect(r.content[0].text).toContain("SOL-PERP (Solana) · 103.2 (-1.10% 24h)");
+    expect(r.content[0].text).toContain("SOL (Solana) · 103.2 (-1.10% 24h)");
     expect(r.structuredContent.markets).toHaveLength(1);
   });
 

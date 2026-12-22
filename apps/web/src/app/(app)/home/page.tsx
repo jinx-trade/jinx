@@ -18,7 +18,7 @@ import { byProfit } from "@/lib/run-money";
 import { profitFirst, ResultLine, strategyResult } from "@/components/app/Creators";
 
 const IDEAS = [
-  "Long SOL 3x with $100 if it breaks above yesterday's high",
+  "Long SOL 3x with $100 if it breaks above its 20-day high",
   "Short ETH 2x when funding stays above 0.02% an hour for 8 hours",
   "Long BTC 5x with $200 if Fear & Greed drops to 20, 4% stop",
   "Buy YES on the Spurs winning the NBA title if the odds pass 25%",
