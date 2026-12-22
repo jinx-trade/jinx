@@ -66,7 +66,6 @@ and the files Phoenix serves on phoenix.trade.
 - Never claim users, volume, returns or partnerships that do not exist. Illustrations say so.
 - The product is perps and prediction markets only. No tokens, launches, swaps, stocks,
   options, lending, liquidity or copy trading.
-- The hackathon is mentioned once, quietly, in the hero dateline and the footer.
 
 ## Logo
 

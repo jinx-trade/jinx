@@ -19,12 +19,4 @@ export const brand = {
   url,
   domain: new URL(url).host,
   chain: "Solana",
-  /** The hackathon Jinx is entered in. Mentioned quietly in the masthead and footer. */
-  hackathon: {
-    name: "Perps and Prediction Markets Hackathon",
-    /** How the site credits it, in the hero dateline and the footer. */
-    line: "Built for the Perps and Prediction Markets Hackathon on Solana",
-    url: "https://hackathons.solana.com/hackathons/perps-and-prediction-markets",
-    month: "December 2026",
-  },
 } as const;

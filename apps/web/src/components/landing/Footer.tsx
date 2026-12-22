@@ -50,15 +50,7 @@ export function Footer() {
           <p className="max-w-[48rem]">
             Not financial advice. Perpetual futures with leverage and prediction markets carry a high risk of loss. Examples on this page are illustrations, not results. Jinx is independent and not affiliated with Phoenix, Jupiter or the Solana Foundation.
           </p>
-          <div className="sm:text-right">
-            <p>
-              <a href={brand.hackathon.url} target="_blank" rel="noopener noreferrer" className="underline decoration-line-2 underline-offset-4 hover:text-ink hover:decoration-ink">
-                {brand.hackathon.line}
-              </a>
-              , {brand.hackathon.month}
-            </p>
-            <p className="mt-1">&copy; {new Date().getFullYear()} {brand.name}</p>
-          </div>
+          <p className="sm:text-right">&copy; {new Date().getFullYear()} {brand.name}</p>
         </div>
       </div>
     </footer>

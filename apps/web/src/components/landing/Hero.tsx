@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { brand } from "@/config/brand";
 import { AssetIcon } from "../ui/AssetIcon";
 import { Button } from "../ui/Button";
 import { Manuscript } from "./Manuscript";
@@ -27,9 +26,6 @@ function Dateline() {
           </li>
         ))}
       </ul>
-      <a href={brand.hackathon.url} target="_blank" rel="noopener noreferrer" className="link-draw ml-auto hidden shrink-0 text-muted hover:text-ink lg:block">
-        {brand.hackathon.line}
-      </a>
     </div>
   );
 }
