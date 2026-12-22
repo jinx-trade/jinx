@@ -6,11 +6,10 @@ Jinx reads your idea into rules you can check, replays them on past prices, then
 your own Solana wallet: perps on Phoenix, prediction markets on Jupiter. Practice with pretend
 money, get alerts only, or trade live.
 
-Built for the Perps and Prediction Markets Hackathon on Solana. What was built during the hackathon,
-and what is live and what is not: [SUBMISSION.md](SUBMISSION.md).
+What was built when, and what has been tested: [SUBMISSION.md](SUBMISSION.md).
 
-Try it: [jinx-eight.vercel.app](https://jinx-eight.vercel.app). The public demo runs practice only:
-draft, backtest and start practice runs without an account. Wallets and real-money trading are off.
+Try it: [jinx-eight.vercel.app](https://jinx-eight.vercel.app). Sign in to practice with pretend
+money or trade from your own wallet, up to $25 per run and $50 in total.
 
 Demo video (96 s, with sound): [jinx-eight.vercel.app/jinx-demo.mp4](https://jinx-eight.vercel.app/jinx-demo.mp4).
 
